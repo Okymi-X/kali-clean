@@ -10,7 +10,7 @@ borders, no shadows or transparency. Firefox chrome is styled to match.
 Clone and run as your normal user (not root):
 
 ```
-git clone https://github.com/USER/kali-clean
+git clone https://github.com/Okymi-X/kali-clean
 cd kali-clean
 ./install.sh
 ```
