@@ -51,6 +51,24 @@ if [ ! -d ~/.oh-my-zsh ]; then
 fi
 [ -f ~/.zshrc ] && cp ~/.zshrc ~/.zshrc.bak
 cp "$REPO"/.zshrc ~/.zshrc
+FLYLINE_VERSION=v1.11.0
+FLYLINE_SHA256=40b30c88aabc8baf23e547af9ffd3388cbfa4b044df1ab53f2ba997a66bf436a
+if [ "$(uname -m)" = x86_64 ]; then
+    tmp="$(mktemp -d)"
+    tarball="libflyline-$FLYLINE_VERSION-x86_64-unknown-linux-gnu.tar.gz"
+    curl -fL -o "$tmp/$tarball" "https://github.com/HalFrgrd/flyline/releases/download/$FLYLINE_VERSION/$tarball"
+    echo "$FLYLINE_SHA256  $tmp/$tarball" | sha256sum -c -
+    tar xzf "$tmp/$tarball" -C "$tmp"
+    mkdir -p ~/.local/lib ~/.config/flyline
+    install -m 755 "$tmp/libflyline.so.${FLYLINE_VERSION#v}" ~/.local/lib/libflyline.so
+    rm -rf "$tmp"
+    cp "$REPO"/.config/flyline/init.bash ~/.config/flyline/init.bash
+    touch ~/.bashrc
+    grep -q '>>> flyline >>>' ~/.bashrc || cat "$REPO"/.config/flyline/bashrc.snippet >> ~/.bashrc
+else
+    echo "Flyline: no x86_64 CPU, skipped."
+fi
+
 [ -f ~/.tmux.conf ] && cp ~/.tmux.conf ~/.tmux.conf.bak
 cp "$REPO"/.tmux.conf ~/.tmux.conf
 [ -d ~/.tmux/plugins/tpm ] || git clone --depth 1 https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
