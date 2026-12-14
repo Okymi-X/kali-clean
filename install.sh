@@ -1,102 +1,228 @@
 #!/bin/bash
-set -e
+# Kali i3 dotfiles installer. Safe to re-run: installed packages are skipped,
+# existing configs are backed up before being replaced, and downloads are
+# skipped when the same version is already in place.
+#
+#   ./install.sh            install / update
+#   ./install.sh --upgrade  also run a full system upgrade first
+set -euo pipefail
+
+UPGRADE=0
+for arg in "$@"; do
+    case "$arg" in
+        --upgrade) UPGRADE=1 ;;
+        -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+        *) echo "Unknown option: $arg" >&2; exit 2 ;;
+    esac
+done
 
 if [ "$EUID" -eq 0 ]; then
-    echo "Run as your normal user, not root."
+    echo "Run as your normal user, not root." >&2
     exit 1
 fi
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+WARNINGS=()
 
-sudo apt-get update && sudo apt-get upgrade -y
+log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33mwarn:\033[0m %s\n' "$*" >&2; WARNINGS+=("$*"); }
+trap 'echo "install.sh failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 
-sudo apt-get install -y wget curl git zsh thunar jq x11-utils unzip fontconfig \
-    arandr flameshot arc-theme feh i3blocks i3status lxappearance rofi unclutter \
-    compton papirus-icon-theme imagemagick alacritty firefox-esr \
-    zsh-autosuggestions zsh-syntax-highlighting i3 i3lock xdotool tmux xclip
+APT=(sudo env DEBIAN_FRONTEND=noninteractive apt-get -y -o DPkg::Lock::Timeout=300)
 
-mkdir -p ~/.local/share/fonts
-tmp="$(mktemp -d)"
-curl -fL -o "$tmp/geist.zip" https://github.com/vercel/geist-font/releases/download/v1.9.2/geist-font-v1.9.2.zip
-unzip -qo "$tmp/geist.zip" -d "$tmp"
-mkdir -p ~/.local/share/fonts/GeistMono
-cp "$tmp"/geist-font/GeistMono/ttf/*.ttf ~/.local/share/fonts/GeistMono/
-rm -rf "$tmp"
-fc-cache -f
+# Copy one file into place. An existing file with different contents is kept
+# as <file>.bak-<timestamp>; identical files are left untouched.
+place() {
+    local src=$1 dst=$2 mode=${3:-644}
+    mkdir -p "$(dirname "$dst")"
+    if [ -e "$dst" ] && ! cmp -s "$src" "$dst"; then
+        cp -a "$dst" "$dst.bak-$STAMP"
+        echo "    backed up $dst -> $dst.bak-$STAMP"
+    fi
+    install -m "$mode" "$src" "$dst"
+}
 
-mkdir -p ~/.config/i3/scripts ~/.config/i3/blocks ~/.cache/i3
-mkdir -p ~/.config/compton ~/.config/picom ~/.config/rofi/themes
-mkdir -p ~/.config/alacritty ~/.config/gtk-3.0
+pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q '^install ok installed$'; }
+pkg_available() { [ -n "$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2}' | grep -v '(none)')" ]; }
 
-cp "$REPO"/.config/i3/config ~/.config/i3/config
-cp "$REPO"/.config/i3/i3blocks.conf ~/.config/i3/i3blocks.conf
-cp "$REPO"/.config/i3/clipboard_fix.sh ~/.config/i3/clipboard_fix.sh
-cp "$REPO"/.config/i3/scripts/*.sh ~/.config/i3/scripts/
-cp "$REPO"/.config/i3/blocks/* ~/.config/i3/blocks/
-chmod +x ~/.config/i3/clipboard_fix.sh ~/.config/i3/scripts/* ~/.config/i3/blocks/*
+# ---------------------------------------------------------------- packages
+log "Repairing any interrupted package operations"
+sudo dpkg --configure -a
+"${APT[@]}" --fix-broken install
 
-cp "$REPO"/.config/compton/compton.conf ~/.config/compton/compton.conf
-cp "$REPO"/.config/picom/picom.conf ~/.config/picom/picom.conf
-cp "$REPO"/.config/rofi/config ~/.config/rofi/config
-cp "$REPO"/.config/rofi/themes/contour.rasi ~/.config/rofi/themes/contour.rasi
-cp "$REPO"/.config/alacritty/alacritty.toml ~/.config/alacritty/alacritty.toml
-cp "$REPO"/.config/gtk-3.0/settings.ini ~/.config/gtk-3.0/settings.ini
+log "Updating package lists"
+"${APT[@]}" update
+if [ "$UPGRADE" -eq 1 ]; then
+    log "Upgrading the system"
+    "${APT[@]}" full-upgrade
+fi
+
+# "a|b" means: use a, or b when a is not available.
+PACKAGES=(
+    wget curl git jq unzip fontconfig x11-utils x11-xserver-utils libnotify-bin
+    i3 i3blocks i3status i3lock xdotool rofi feh unclutter "picom|compton"
+    arandr flameshot thunar lxappearance arc-theme papirus-icon-theme imagemagick
+    alacritty "firefox-esr|firefox"
+    zsh zsh-autosuggestions zsh-syntax-highlighting
+    tmux xclip
+)
+
+to_install=()
+for entry in "${PACKAGES[@]}"; do
+    chosen=""
+    IFS='|' read -ra options <<< "$entry"
+    for p in "${options[@]}"; do
+        if pkg_installed "$p"; then chosen="-"; break; fi
+    done
+    [ "$chosen" = "-" ] && continue
+    for p in "${options[@]}"; do
+        if pkg_available "$p"; then chosen=$p; break; fi
+    done
+    if [ -n "$chosen" ]; then
+        to_install+=("$chosen")
+    else
+        warn "package not available: ${entry//|/ or }"
+    fi
+done
+
+if [ "${#to_install[@]}" -gt 0 ]; then
+    log "Installing: ${to_install[*]}"
+    if ! "${APT[@]}" install --no-install-recommends "${to_install[@]}"; then
+        warn "batch install failed, retrying packages one by one"
+        "${APT[@]}" --fix-broken install || true
+        for p in "${to_install[@]}"; do
+            "${APT[@]}" install --no-install-recommends "$p" || warn "could not install $p"
+        done
+    fi
+else
+    log "All packages already installed"
+fi
+
+# ---------------------------------------------------------------- font
+if fc-list 2>/dev/null | grep -qi 'Geist Mono'; then
+    log "Geist Mono already installed"
+else
+    log "Installing Geist Mono"
+    tmp="$(mktemp -d)"
+    curl -fL -o "$tmp/geist.zip" https://github.com/vercel/geist-font/releases/download/v1.9.2/geist-font-v1.9.2.zip
+    unzip -qo "$tmp/geist.zip" -d "$tmp"
+    mkdir -p ~/.local/share/fonts/GeistMono
+    cp "$tmp"/geist-font/GeistMono/ttf/*.ttf ~/.local/share/fonts/GeistMono/
+    rm -rf "$tmp"
+    fc-cache -f
+fi
+
+# ---------------------------------------------------------------- configs
+log "Installing configs"
+mkdir -p ~/.cache/i3
+place "$REPO"/.config/i3/config ~/.config/i3/config
+place "$REPO"/.config/i3/i3blocks.conf ~/.config/i3/i3blocks.conf
+place "$REPO"/.config/i3/clipboard_fix.sh ~/.config/i3/clipboard_fix.sh 755
+for f in "$REPO"/.config/i3/scripts/*; do place "$f" ~/.config/i3/scripts/"$(basename "$f")" 755; done
+for f in "$REPO"/.config/i3/blocks/*; do place "$f" ~/.config/i3/blocks/"$(basename "$f")" 755; done
+
+if command -v i3 >/dev/null 2>&1 && ! i3 -C -c ~/.config/i3/config >/dev/null 2>&1; then
+    i3 -C -c ~/.config/i3/config >&2 || true
+    warn "i3 rejected the new config; your previous one is next to it as config.bak-$STAMP"
+fi
+
+place "$REPO"/.config/compton/compton.conf ~/.config/compton/compton.conf
+place "$REPO"/.config/picom/picom.conf ~/.config/picom/picom.conf
+place "$REPO"/.config/rofi/config ~/.config/rofi/config
+place "$REPO"/.config/rofi/themes/contour.rasi ~/.config/rofi/themes/contour.rasi
+place "$REPO"/.config/alacritty/alacritty.toml ~/.config/alacritty/alacritty.toml
+place "$REPO"/.config/gtk-3.0/settings.ini ~/.config/gtk-3.0/settings.ini
 
 mkdir -p ~/.wallpaper && cp -r "$REPO"/.wallpaper/. ~/.wallpaper/
-cp "$REPO"/.fehbg ~/.fehbg
-chmod +x ~/.fehbg
+place "$REPO"/.fehbg ~/.fehbg 755
 
+# ---------------------------------------------------------------- zsh
 if [ ! -d ~/.oh-my-zsh ]; then
+    log "Installing oh-my-zsh"
     RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 fi
-[ -f ~/.zshrc ] && cp ~/.zshrc ~/.zshrc.bak
-cp "$REPO"/.zshrc ~/.zshrc
+place "$REPO"/.zshrc ~/.zshrc
+zsh_path="$(command -v zsh || true)"
+if [ -n "$zsh_path" ] && [ "$(getent passwd "$USER" | cut -d: -f7)" != "$zsh_path" ]; then
+    sudo chsh -s "$zsh_path" "$USER" || warn "could not change login shell to zsh; run: chsh -s $zsh_path"
+fi
+
+# ---------------------------------------------------------------- flyline (bash)
 FLYLINE_VERSION=v1.11.0
 FLYLINE_SHA256=40b30c88aabc8baf23e547af9ffd3388cbfa4b044df1ab53f2ba997a66bf436a
-if [ "$(uname -m)" = x86_64 ]; then
+FLYLINE_LIB=~/.local/lib/libflyline.so
+if [ "$(uname -m)" != x86_64 ]; then
+    warn "Flyline skipped: only the x86_64 build is wired up"
+elif [ "$(cat "$FLYLINE_LIB.version" 2>/dev/null)" = "$FLYLINE_VERSION" ] && [ -r "$FLYLINE_LIB" ]; then
+    log "Flyline $FLYLINE_VERSION already installed"
+else
+    log "Installing Flyline $FLYLINE_VERSION"
     tmp="$(mktemp -d)"
     tarball="libflyline-$FLYLINE_VERSION-x86_64-unknown-linux-gnu.tar.gz"
     curl -fL -o "$tmp/$tarball" "https://github.com/HalFrgrd/flyline/releases/download/$FLYLINE_VERSION/$tarball"
-    echo "$FLYLINE_SHA256  $tmp/$tarball" | sha256sum -c -
+    echo "$FLYLINE_SHA256  $tmp/$tarball" | sha256sum -c --quiet -
     tar xzf "$tmp/$tarball" -C "$tmp"
-    mkdir -p ~/.local/lib ~/.config/flyline
-    install -m 755 "$tmp/libflyline.so.${FLYLINE_VERSION#v}" ~/.local/lib/libflyline.so
+    mkdir -p ~/.local/lib
+    install -m 755 "$tmp/libflyline.so.${FLYLINE_VERSION#v}" "$FLYLINE_LIB"
+    echo "$FLYLINE_VERSION" > "$FLYLINE_LIB.version"
     rm -rf "$tmp"
-    cp "$REPO"/.config/flyline/init.bash ~/.config/flyline/init.bash
-    touch ~/.bashrc
-    grep -q '>>> flyline >>>' ~/.bashrc || cat "$REPO"/.config/flyline/bashrc.snippet >> ~/.bashrc
-else
-    echo "Flyline: no x86_64 CPU, skipped."
 fi
+place "$REPO"/.config/flyline/init.bash ~/.config/flyline/init.bash
+touch ~/.bashrc
+grep -q '>>> flyline >>>' ~/.bashrc || cat "$REPO"/.config/flyline/bashrc.snippet >> ~/.bashrc
 
-[ -f ~/.tmux.conf ] && cp ~/.tmux.conf ~/.tmux.conf.bak
-cp "$REPO"/.tmux.conf ~/.tmux.conf
-[ -d ~/.tmux/plugins/tpm ] || git clone --depth 1 https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-~/.tmux/plugins/tpm/bin/install_plugins || true
+# ---------------------------------------------------------------- tmux
+log "Installing tmux config and plugins"
+place "$REPO"/.tmux.conf ~/.tmux.conf
+if [ -d ~/.tmux/plugins/tpm/.git ]; then
+    git -C ~/.tmux/plugins/tpm pull -q --ff-only || warn "could not update TPM"
+else
+    rm -rf ~/.tmux/plugins/tpm
+    git clone -q --depth 1 https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+fi
+TMUX_PLUGIN_MANAGER_PATH=~/.tmux/plugins/ ~/.tmux/plugins/tpm/bin/install_plugins >/dev/null \
+    || warn "tmux plugins not installed; press Ctrl+Space then i inside tmux"
 
-[ "$SHELL" = "$(command -v zsh)" ] || chsh -s "$(command -v zsh)"
+# ---------------------------------------------------------------- firefox
+browser_desktop=""
+for d in firefox-esr.desktop firefox.desktop; do
+    [ -f /usr/share/applications/$d ] && { browser_desktop=$d; break; }
+done
 
 if [ -f ~/.mozilla/firefox/profiles.ini ]; then
+    log "Styling Firefox profiles"
     awk -F= '/^Path=/ {print $2}' ~/.mozilla/firefox/profiles.ini | while read -r profile; do
-        dir=~/.mozilla/firefox/"$profile"
+        case "$profile" in /*) dir=$profile ;; *) dir=~/.mozilla/firefox/"$profile" ;; esac
         [ -d "$dir" ] || continue
-        mkdir -p "$dir/chrome"
-        cp "$REPO"/.config/firefox/chrome/userChrome.css "$dir/chrome/"
-        cp "$REPO"/.config/firefox/chrome/userContent.css "$dir/chrome/"
+        place "$REPO"/.config/firefox/chrome/userChrome.css "$dir/chrome/userChrome.css"
+        place "$REPO"/.config/firefox/chrome/userContent.css "$dir/chrome/userContent.css"
         touch "$dir/user.js"
         while IFS= read -r line; do
-            name=$(echo "$line" | sed -n 's/^user_pref("\([^"]*\)".*/\1/p')
+            name=$(sed -n 's/^user_pref("\([^"]*\)".*/\1/p' <<< "$line")
             [ -n "$name" ] || continue
-            grep -q "user_pref(\"$name\"" "$dir/user.js" || echo "$line" >> "$dir/user.js"
+            grep -qF "user_pref(\"$name\"" "$dir/user.js" || echo "$line" >> "$dir/user.js"
         done < "$REPO"/.config/firefox/user.js
     done
 else
-    echo "No Firefox profile yet: open Firefox once, close it, then re-run this script to apply the styling."
+    warn "no Firefox profile yet: open Firefox once, close it, then re-run this script to apply the styling"
 fi
 
-xdg-settings set default-web-browser firefox-esr.desktop || true
-xdg-mime default firefox-esr.desktop x-scheme-handler/http x-scheme-handler/https text/html
+if [ -n "$browser_desktop" ]; then
+    xdg-settings set default-web-browser "$browser_desktop" 2>/dev/null || true
+    xdg-mime default "$browser_desktop" x-scheme-handler/http x-scheme-handler/https text/html 2>/dev/null || true
+fi
+
+# ---------------------------------------------------------------- finish
+if [ -n "${DISPLAY:-}" ] && command -v i3-msg >/dev/null 2>&1 && i3-msg -t get_version >/dev/null 2>&1; then
+    i3-msg reload >/dev/null && log "Reloaded the running i3"
+fi
 
 echo
-echo "Done. Reboot, then pick i3 from the session menu on the login screen."
-echo "Restart Firefox to pick up the chrome styling."
+if [ "${#WARNINGS[@]}" -gt 0 ]; then
+    echo "Finished with warnings:"
+    printf '  - %s\n' "${WARNINGS[@]}"
+else
+    echo "Done."
+fi
+echo "Log out and pick i3 on the login screen (or reboot). Restart Firefox for its styling."

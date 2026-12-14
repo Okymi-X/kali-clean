@@ -16,9 +16,9 @@ font pango:Geist Mono 10
 # Apps
 bindsym $mod+Return exec --no-startup-id ~/.config/i3/scripts/open-terminal-cwd.sh
 bindsym $mod+Mod1+Return exec --no-startup-id alacritty -e tmux new-session -A -s Work
-bindsym $mod+Shift+Return exec firefox
-bindsym $mod+Shift+b exec firefox
-bindsym $mod+Shift+Mod1+b exec firefox --private-window
+bindsym $mod+Shift+Return exec --no-startup-id ~/.config/i3/scripts/browser.sh
+bindsym $mod+Shift+b exec --no-startup-id ~/.config/i3/scripts/browser.sh
+bindsym $mod+Shift+Mod1+b exec --no-startup-id ~/.config/i3/scripts/browser.sh --private-window
 bindsym $mod+Shift+f exec thunar
 bindsym $mod+space exec --no-startup-id rofi -show drun
 bindsym $mod+Mod1+space exec --no-startup-id rofi -show drun
@@ -159,11 +159,8 @@ default_floating_border pixel 1
 exec_always --no-startup-id sh ~/.fehbg
 
 # Compositor - tear-free rendering, no shadows, no transparency.
-# picom is not installed on this machine; using compton (already present) with
-# an equivalent config in the meantime. Once picom is installed, replace the
-# line below with:
-#   exec_always --no-startup-id picom --config ~/.config/picom/picom.conf
-exec_always --no-startup-id compton -b --config ~/.config/compton/compton.conf
+# picom when installed, compton otherwise.
+exec_always --no-startup-id ~/.config/i3/scripts/compositor.sh
 
 # VM Clipboard Fix
 exec_always --no-startup-id ~/.config/i3/clipboard_fix.sh
