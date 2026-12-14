@@ -317,6 +317,7 @@ phase_clean() {
 pipx_python() { [ -n "$1" ] && uv python find "$1" 2>/dev/null; }
 
 install_pipx() {
+    local PIPX_LOG; PIPX_LOG=$(mktemp)
     local name spec py inject venv pyarg=() src
     for entry in "${PIPX_TOOLS[@]}"; do
         IFS='|' read -r name spec py inject <<< "$entry"
@@ -340,14 +341,16 @@ install_pipx() {
             local pybin; pybin=$(pipx_python "$py") || { fail "$name: python $py missing"; continue; }
             pyarg=(--python "$pybin")
         fi
-        if run pipx install --quiet "${pyarg[@]}" "$spec" >/dev/null 2>&1; then
+        # One retry: a git+https spec fails on a transient network error.
+        if run pipx install --quiet "${pyarg[@]}" "$spec" >"$PIPX_LOG" 2>&1 \
+            || run pipx install --quiet --force "${pyarg[@]}" "$spec" >"$PIPX_LOG" 2>&1; then
             if [ -n "$inject" ]; then
                 # shellcheck disable=SC2086
                 run pipx inject --quiet "$name" ${inject//,/ } >/dev/null 2>&1 || fail "pipx inject $name: $inject"
             fi
             ok "$name"
         else
-            fail "pipx $name ($spec)"
+            fail "pipx $name ($spec): $(tail -n 1 "$PIPX_LOG")"
         fi
     done
 }
