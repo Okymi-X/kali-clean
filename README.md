@@ -84,7 +84,7 @@ Mod is Super. Bindings follow Omarchy; `mod+k` lists them all in rofi.
 | `mod+Shift+n` / `mod+Shift+t` / `mod+Shift+q` | editor (nvim) / btop / calculator |
 | `mod+Alt+k` | tmux keybindings |
 | `mod+Shift+Space` / `mod+Shift+Backspace` | toggle bar / toggle gaps |
-| `mod+Ctrl+Alt+equal` / `minus` / `0` | terminal font bigger / smaller / reset (base 16, terminal = base - 2) |
+| `mod+Ctrl+Alt+equal` / `minus` / `0` | terminal font bigger / smaller / reset (base 15, terminal = base - 2 = 13, Pebl3 default) |
 | media, volume, brightness keys | pactl / playerctl / brightnessctl (`Alt` = fine steps) |
 | `mod+r` | resize mode |
 | `mod+Shift+c` / `mod+Shift+r` | reload / restart i3 |
@@ -134,4 +134,4 @@ open and close it, then re-run `./install.sh` to apply the styling.
 
 ## Credits
 
-Forked from [xct/kali-clean](https://github.com/xct/kali-clean).
+Forked from [Pebl3/kali-clean](https://github.com/Pebl3/kali-clean) (Alacritty theme, Geist Mono font setup and size, i3 and rofi look), itself based on [xct/kali-clean](https://github.com/xct/kali-clean). The tmux colours reuse the Pebl3 palette.
