@@ -119,6 +119,37 @@ bindsym $mod+Shift+c reload
 bindsym $mod+Shift+r restart
 bindsym $mod+Shift+e exec --no-startup-id ~/.config/i3/scripts/system-menu.sh
 
+# More Omarchy shortcuts
+bindsym $mod+Shift+n exec --no-startup-id alacritty -e nvim
+bindsym $mod+Shift+t exec --no-startup-id alacritty -e btop
+bindsym $mod+Shift+q exec --no-startup-id gnome-calculator
+bindsym $mod+Mod1+k exec --no-startup-id alacritty -e sh -c 'tmux list-keys -N | less'
+bindsym $mod+Shift+space bar mode toggle
+bindsym $mod+Shift+BackSpace gaps inner all toggle 4; gaps outer all toggle 2
+
+# Terminal font size (base - 2, like Omarchy); Alacritty reloads live
+bindsym $mod+Ctrl+Mod1+equal exec --no-startup-id ~/.config/i3/scripts/terminal-font.sh up
+bindsym $mod+Ctrl+Mod1+minus exec --no-startup-id ~/.config/i3/scripts/terminal-font.sh down
+bindsym $mod+Ctrl+Mod1+0 exec --no-startup-id ~/.config/i3/scripts/terminal-font.sh reset
+
+# Media, volume and brightness keys
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5%
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5%
+bindsym Mod1+XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +1%
+bindsym Mod1+XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -1%
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +5%
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
+bindsym Mod1+XF86MonBrightnessUp exec --no-startup-id brightnessctl set +1%
+bindsym Mod1+XF86MonBrightnessDown exec --no-startup-id brightnessctl set 1%-
+bindsym Shift+XF86MonBrightnessUp exec --no-startup-id brightnessctl set 100%
+bindsym Shift+XF86MonBrightnessDown exec --no-startup-id brightnessctl set 1%
+
 # Mouse: $mod+left drag moves, $mod+right drag resizes
 floating_modifier $mod
 
@@ -161,6 +192,7 @@ exec_always --no-startup-id sh ~/.fehbg
 # Compositor - tear-free rendering, no shadows, no transparency.
 # picom when installed, compton otherwise.
 exec_always --no-startup-id ~/.config/i3/scripts/compositor.sh
+exec_always --no-startup-id ~/.config/i3/scripts/terminal-font.sh apply
 
 # VM Clipboard Fix
 exec_always --no-startup-id ~/.config/i3/clipboard_fix.sh

@@ -81,8 +81,40 @@ Mod is Super. Bindings follow Omarchy; `mod+k` lists them all in rofi.
 | `mod+Tab` / `mod+Shift+Tab` / `mod+Ctrl+Tab` | next / previous / last workspace |
 | `mod+Ctrl+l` | lock |
 | `mod+Shift+l` | blank screens |
+| `mod+Shift+n` / `mod+Shift+t` / `mod+Shift+q` | editor (nvim) / btop / calculator |
+| `mod+Alt+k` | tmux keybindings |
+| `mod+Shift+Space` / `mod+Shift+Backspace` | toggle bar / toggle gaps |
+| `mod+Ctrl+Alt+equal` / `minus` / `0` | terminal font bigger / smaller / reset (base 16, terminal = base - 2) |
+| media, volume, brightness keys | pactl / playerctl / brightnessctl (`Alt` = fine steps) |
 | `mod+r` | resize mode |
 | `mod+Shift+c` / `mod+Shift+r` | reload / restart i3 |
+
+## Security tooling
+
+`./tooling.sh` is separate from the desktop installer. It puts per-user tool
+dirs first on `PATH` (`~/.config/kali-clean/tooling-env.sh`), removes Kali's
+packaged copies of tools it replaces (after showing them and asking; it refuses
+if apt would take anything else along), then installs:
+
+- 99 pipx apps (impacket, netexec, certipy, bloodyAD, sqlmap, ...), each on the
+  Python version it needs (uv provides 3.11 / 3.12 / 3.13)
+- uv tools (plaso, dissect, unfurl, ...), Go recon tools, cargo crates, npm tools
+- extras: libyal DFIR utils, regripper, sliver, havoc, burpsuite, kerbrute,
+  hayabusa, velociraptor, avml, ngrok, Eric Zimmerman tools on .NET,
+  Didier Stevens suite, ALEAPP / iLEAPP, `fastscan`
+- dev: MinGW, musl, aarch64 cross-gcc, clang/lld/llvm, nasm, cmake, ninja,
+  gdb, radare2, ghidra, upx, osslsigncode, wine; Rust targets for Windows
+  (gnu + msvc via cargo-xwin), musl and aarch64 with linkers configured
+- impacket scripts as `getST`, `getST.py` and `impacket-getST`
+
+```
+./tooling.sh --dry-run      # see what it would do
+./tooling.sh                # everything
+./tooling.sh --only dev     # one phase: env clean pipx uv go cargo npm extras dev aliases
+./tooling.sh --upgrade      # also update what is already installed
+```
+
+Re-running only installs what is missing. Failures are listed at the end.
 
 ## Compositor
 
