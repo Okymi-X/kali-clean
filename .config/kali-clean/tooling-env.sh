@@ -7,9 +7,11 @@ export PIPX_HOME="${PIPX_HOME:-$HOME/.local/share/pipx}"
 export PIPX_BIN_DIR="${PIPX_BIN_DIR:-$HOME/.local/bin}"
 export UV_TOOL_BIN_DIR="${UV_TOOL_BIN_DIR:-$HOME/.local/bin}"
 export npm_config_prefix="${npm_config_prefix:-$HOME/.local}"
+export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 __kc_path=$PATH
-for __kc_dir in "$CARGO_HOME/bin" "$GOPATH/bin" "$HOME/.local/bin"; do
+for __kc_dir in "$DOTNET_ROOT" "$CARGO_HOME/bin" "$GOPATH/bin" "$HOME/.local/bin"; do
     __kc_path=":$__kc_path:"
     __kc_path=${__kc_path//:$__kc_dir:/:}
     __kc_path=${__kc_path#:}; __kc_path=${__kc_path%:}

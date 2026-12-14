@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# fastscan - fast full TCP + UDP discovery, then nmap -sC -sV on open ports only.
+# Usage: fastscan <ip> <name> [outdir]
+#   fastscan 10.129.18.113 antique          -> ./nmap/antique-{tcp,udp}.{nmap,gnmap,xml}
+# Tuning via env: BATCH=2500 TIMEOUT=2000 UDP_TOP=100 NO_UDP=1 (TCP only, no sudo)
+set -uo pipefail
+
+if [[ $# -lt 2 ]]; then
+  echo "Usage: fastscan <ip> <name> [outdir=nmap]" >&2
+  exit 1
+fi
+
+ip=$1
+name=$2
+out=${3:-nmap}
+batch=${BATCH:-2500}
+timeout=${TIMEOUT:-2000}
+udp_top=${UDP_TOP:-100}
+base="$out/$name"
+
+mkdir -p "$out" || exit 1
+for bin in rustscan nmap; do
+  command -v "$bin" >/dev/null || { echo "[!] $bin not found" >&2; exit 1; }
+done
+
+# UDP needs root: ask once, keep the sudo ticket alive for the whole run.
+no_udp=${NO_UDP:-0}
+keepalive=
+[[ $no_udp == 1 ]] || sudo -v || exit 1
+[[ $no_udp == 1 ]] || ( while kill -0 $$ 2>/dev/null; do sudo -n true; sleep 50; done ) 2>/dev/null &
+[[ $no_udp == 1 ]] || keepalive=$!
+trap '[[ -n $keepalive ]] && kill "$keepalive" 2>/dev/null; jobs -p | xargs -r kill 2>/dev/null' EXIT
+trap 'echo; echo "[!] interrupted"; exit 130' INT TERM
+
+log() { printf '\e[1;34m[%s]\e[0m %s\n' "$(date +%T)" "$*"; }
+
+# Extract "22,80" from rustscan greppable output "ip -> [22,80]".
+rs_ports() { grep -oP '\[\K[0-9,]+(?=\])' | tr ',' '\n'; }
+
+tcp_chain() {
+  log "TCP: rustscan 1-65535 (batch $batch, timeout ${timeout}ms)"
+  local ports
+  ports=$(rustscan -a "$ip" -r 1-65535 -b "$batch" -t "$timeout" --tries 2 \
+            --ulimit $((batch * 2)) --no-banner -g 2>/dev/null \
+          | rs_ports | sort -nu | paste -sd,)
+  if [[ -z $ports ]]; then
+    log "TCP: no open ports found"
+    return
+  fi
+  log "TCP open: $ports -> nmap -sC -sV"
+  nmap -Pn -n -sC -sV -p "$ports" -T4 --min-rate 1000 -oA "$base-tcp" "$ip" >"$base-tcp.log" 2>&1
+  log "TCP: done -> $base-tcp.nmap"
+}
+
+udp_chain() {
+  log "UDP: rustscan --udp 1-65535 + nmap top $udp_top (parallel)"
+  local rs_file nm_file ports
+  rs_file=$(mktemp) nm_file=$(mktemp)
+
+  rustscan -a "$ip" --udp -r 1-65535 -b 1000 -t 3000 --tries 1 \
+    --ulimit 4000 --no-banner -g 2>/dev/null | rs_ports >"$rs_file" &
+  local rs_pid=$!
+
+  # nmap probes service payloads (SNMP, DNS, NTP...) that rustscan's probe can miss.
+  # Only confirmed "open" ports are kept; "open|filtered" is noise on UDP.
+  sudo nmap -Pn -n -sU --top-ports "$udp_top" --min-rate 1000 --max-retries 2 \
+    --open -oG - "$ip" 2>/dev/null | grep -oP '\d+(?=/open/udp)' >"$nm_file"
+
+  wait "$rs_pid"
+  ports=$(sort -nu "$rs_file" "$nm_file" | paste -sd,)
+  rm -f "$rs_file" "$nm_file"
+
+  if [[ -z $ports ]]; then
+    log "UDP: no confirmed open ports (try UDP_TOP=1000 for a wider sweep)"
+    return
+  fi
+  log "UDP open: $ports -> nmap -sU -sC -sV"
+  sudo nmap -Pn -n -sU -sC -sV -p "$ports" -T4 --max-retries 2 \
+    -oA "$base-udp" "$ip" >"$base-udp.log" 2>&1
+  sudo chown "$(id -u):$(id -g)" "$base-udp".* 2>/dev/null
+  log "UDP: done -> $base-udp.nmap"
+}
+
+start=$SECONDS
+log "Target $ip -> $base-*"
+tcp_chain & tcp_pid=$!
+udp_pid=
+[[ $no_udp == 1 ]] || { udp_chain & udp_pid=$!; }
+wait $tcp_pid $udp_pid
+
+echo
+log "Finished in $((SECONDS - start))s"
+for f in "$base-tcp.nmap" "$base-udp.nmap"; do
+  [[ -f $f ]] || continue
+  echo "== ${f##*/} =="
+  grep -E '^[0-9]+/(tcp|udp)' "$f"
+done
