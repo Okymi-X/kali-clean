@@ -8,126 +8,119 @@ focus_follows_mouse no
 # is used in the bar {} block below.
 font pango:Geist Mono 10
 
-# Use Mouse+$mod to drag floating windows to their wanted position
-floating_modifier $mod
+# ---------------------------------------------------------------------------
+# Keybindings mirror Omarchy (Hyprland) wherever i3 has an equivalent.
+# $mod+k lists them all.
+# ---------------------------------------------------------------------------
 
-# start a terminal (opens in the cwd of the currently focused terminal)
+# Apps
 bindsym $mod+Return exec --no-startup-id ~/.config/i3/scripts/open-terminal-cwd.sh
+bindsym $mod+Mod1+Return exec --no-startup-id alacritty -e tmux new-session -A -s Work
+bindsym $mod+Shift+Return exec firefox
+bindsym $mod+Shift+b exec firefox
+bindsym $mod+Shift+Mod1+b exec firefox --private-window
+bindsym $mod+Shift+f exec thunar
+bindsym $mod+space exec --no-startup-id rofi -show drun
+bindsym $mod+Mod1+space exec --no-startup-id rofi -show drun
+bindsym $mod+Escape exec --no-startup-id ~/.config/i3/scripts/system-menu.sh
+bindsym $mod+k exec --no-startup-id ~/.config/i3/scripts/keybindings.sh
 
-# kill focused window
-bindsym $mod+Shift+q kill
+# Screenshots
+bindsym Print exec --no-startup-id flameshot gui
+bindsym $mod+Ctrl+Mod1+c exec --no-startup-id flameshot gui
 
-# close current workspace (kill every window on it; an empty, unfocused
-# workspace disappears on its own once nothing's left)
-bindsym $mod+Shift+w [workspace="__focused__"] kill
+# Universal copy / paste / cut (works in terminals too)
+bindsym --release $mod+c exec --no-startup-id xdotool key --clearmodifiers ctrl+Insert
+bindsym --release $mod+v exec --no-startup-id xdotool key --clearmodifiers shift+Insert
+bindsym --release $mod+x exec --no-startup-id xdotool key --clearmodifiers ctrl+x
 
-# start dmenu (a program launcher)
-bindsym $mod+d exec "rofi -show run"
+# Windows
+bindsym $mod+w kill
+bindsym $mod+q kill
+bindsym Ctrl+Mod1+Delete [class=".*"] kill
+bindsym $mod+f fullscreen toggle
+bindsym $mod+t floating toggle
+bindsym $mod+j layout toggle split
+bindsym $mod+o floating enable, sticky enable
 
-# start firefox
-bindsym $mod+Shift+f exec firefox
-
-# change focus
-bindsym $mod+j focus left
-bindsym $mod+k focus down
-bindsym $mod+l focus up
-bindsym $mod+semicolon focus right
-
-# alternatively, you can use the cursor keys:
+# Focus
 bindsym $mod+Left focus left
 bindsym $mod+Down focus down
 bindsym $mod+Up focus up
 bindsym $mod+Right focus right
+bindsym Mod1+Tab focus next
+bindsym Shift+Mod1+Tab focus prev
+bindsym Ctrl+Mod1+Tab focus output right
+bindsym Shift+Ctrl+Mod1+Tab focus output left
 
-# move focused window
-bindsym $mod+Shift+j move left
-bindsym $mod+Shift+k move down
-bindsym $mod+Shift+l move up
-bindsym $mod+Shift+semicolon move right
-
-# alternatively, you can use the cursor keys:
+# Swap windows
 bindsym $mod+Shift+Left move left
 bindsym $mod+Shift+Down move down
 bindsym $mod+Shift+Up move up
 bindsym $mod+Shift+Right move right
 
-# split in horizontal orientation
-bindsym $mod+h split h
+# Resize: minus/equal for width, Shift for height, Alt = a little, Ctrl = a lot
+bindsym $mod+minus resize grow width 10 px or 10 ppt
+bindsym $mod+equal resize shrink width 10 px or 10 ppt
+bindsym $mod+Shift+equal resize grow height 10 px or 10 ppt
+bindsym $mod+Shift+minus resize shrink height 10 px or 10 ppt
+bindsym $mod+Mod1+minus resize grow width 2 px or 2 ppt
+bindsym $mod+Mod1+equal resize shrink width 2 px or 2 ppt
+bindsym $mod+Shift+Mod1+equal resize grow height 2 px or 2 ppt
+bindsym $mod+Shift+Mod1+minus resize shrink height 2 px or 2 ppt
+bindsym $mod+Ctrl+minus resize grow width 25 px or 25 ppt
+bindsym $mod+Ctrl+equal resize shrink width 25 px or 25 ppt
+bindsym $mod+Shift+Ctrl+equal resize grow height 25 px or 25 ppt
+bindsym $mod+Shift+Ctrl+minus resize shrink height 25 px or 25 ppt
 
-# split in vertical orientation
-bindsym $mod+v split v
+# Scratchpad
+bindsym $mod+s scratchpad show
+bindsym $mod+Mod1+s move scratchpad
 
-# enter fullscreen mode for the focused container
-bindsym $mod+f fullscreen toggle
+# Workspaces
+bindsym $mod+Tab workspace next
+bindsym $mod+Shift+Tab workspace prev
+bindsym $mod+Ctrl+Tab workspace back_and_forth
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1, workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2, workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3, workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4, workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5, workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6, workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7, workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8, workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9, workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10, workspace number 10
+bindsym $mod+Shift+Mod1+1 move container to workspace number 1
+bindsym $mod+Shift+Mod1+2 move container to workspace number 2
+bindsym $mod+Shift+Mod1+3 move container to workspace number 3
+bindsym $mod+Shift+Mod1+4 move container to workspace number 4
+bindsym $mod+Shift+Mod1+5 move container to workspace number 5
+bindsym $mod+Shift+Mod1+6 move container to workspace number 6
+bindsym $mod+Shift+Mod1+7 move container to workspace number 7
+bindsym $mod+Shift+Mod1+8 move container to workspace number 8
+bindsym $mod+Shift+Mod1+9 move container to workspace number 9
+bindsym $mod+Shift+Mod1+0 move container to workspace number 10
 
-# change container layout (stacked, tabbed, toggle split)
-bindsym $mod+s layout stacking
-bindsym $mod+w layout tabbed
-bindsym $mod+e layout toggle split
-
-# toggle tiling / floating
-bindsym $mod+Shift+space floating toggle
-
-# change focus between tiling / floating windows
-bindsym $mod+space focus mode_toggle
-
-# focus the parent container
-bindsym $mod+a focus parent
-
-# focus the child container
-#bindsym $mod+d focus child
-
-# switch to workspace
-bindsym $mod+1 workspace 1
-bindsym $mod+2 workspace 2
-bindsym $mod+3 workspace 3
-bindsym $mod+4 workspace 4
-bindsym $mod+5 workspace 5
-bindsym $mod+6 workspace 6
-bindsym $mod+7 workspace 7
-bindsym $mod+8 workspace 8
-bindsym $mod+9 workspace 9
-bindsym $mod+0 workspace 10
-
-# move focused container to workspace
-bindsym $mod+Shift+1 move container to workspace 1
-bindsym $mod+Shift+2 move container to workspace 2
-bindsym $mod+Shift+3 move container to workspace 3
-bindsym $mod+Shift+4 move container to workspace 4
-bindsym $mod+Shift+5 move container to workspace 5
-bindsym $mod+Shift+6 move container to workspace 6
-bindsym $mod+Shift+7 move container to workspace 7
-bindsym $mod+Shift+8 move container to workspace 8
-bindsym $mod+Shift+9 move container to workspace 9
-bindsym $mod+Shift+0 move container to workspace 10
-
-# reload the configuration file
+# Session
+bindsym $mod+Ctrl+l exec --no-startup-id i3lock -c 0a0a0a
+bindsym $mod+Shift+l exec --no-startup-id sh -c 'sleep 0.2; xset dpms force off'
 bindsym $mod+Shift+c reload
-# restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
-bindsym $mod+Shift+r exec "killall -USR1 termite"; restart;
-# exit i3 (logs you out of your X session)
-bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -b 'Yes, exit i3' 'i3-msg exit'"
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+e exec --no-startup-id ~/.config/i3/scripts/system-menu.sh
 
-# resize window (you can also use the mouse for that)
-mode "resize" {
-    # These bindings trigger as soon as you enter the resize mode
-    bindsym j resize shrink width 10 px or 10 ppt
-    bindsym k resize grow height 10 px or 10 ppt
-    bindsym l resize shrink height 10 px or 10 ppt
-    bindsym semicolon resize grow width 10 px or 10 ppt
-
-    # same bindings, but for the arrow keys
-    bindsym Left resize shrink width 10 px or 10 ppt
-    bindsym Down resize grow height 10 px or 10 ppt
-    bindsym Up resize shrink height 10 px or 10 ppt
-    bindsym Right resize grow width 10 px or 10 ppt
-
-    # back to normal: Enter or Escape
-    bindsym Return mode "default"
-    bindsym Escape mode "default"
-}
-
-bindsym $mod+r mode "resize"
+# Mouse: $mod+left drag moves, $mod+right drag resizes
+floating_modifier $mod
 
 # i3bar with i3blocks
 bar {
@@ -175,11 +168,3 @@ exec_always --no-startup-id compton -b --config ~/.config/compton/compton.conf
 # VM Clipboard Fix
 exec_always --no-startup-id ~/.config/i3/clipboard_fix.sh
 
-# Resize Bindings
-bindsym $mod+Ctrl+Shift+Right resize shrink width 10 px or 10 ppt
-bindsym $mod+Ctrl+Shift+Up resize grow height 10 px or 10 ppt
-bindsym $mod+Ctrl+Shift+Down resize shrink height 10 px or 10 ppt
-bindsym $mod+Ctrl+Shift+Left resize grow width 10 px or 10 ppt
-
-# screenshot
-bindsym $mod+P exec flameshot gui

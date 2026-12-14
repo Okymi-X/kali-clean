@@ -13,7 +13,7 @@ sudo apt-get update && sudo apt-get upgrade -y
 sudo apt-get install -y wget curl git zsh thunar jq x11-utils unzip fontconfig \
     arandr flameshot arc-theme feh i3blocks i3status lxappearance rofi unclutter \
     compton papirus-icon-theme imagemagick alacritty firefox-esr \
-    zsh-autosuggestions zsh-syntax-highlighting i3 tmux xclip
+    zsh-autosuggestions zsh-syntax-highlighting i3 i3lock xdotool tmux xclip
 
 mkdir -p ~/.local/share/fonts
 tmp="$(mktemp -d)"
@@ -31,7 +31,7 @@ mkdir -p ~/.config/alacritty ~/.config/gtk-3.0
 cp "$REPO"/.config/i3/config ~/.config/i3/config
 cp "$REPO"/.config/i3/i3blocks.conf ~/.config/i3/i3blocks.conf
 cp "$REPO"/.config/i3/clipboard_fix.sh ~/.config/i3/clipboard_fix.sh
-cp "$REPO"/.config/i3/scripts/open-terminal-cwd.sh ~/.config/i3/scripts/
+cp "$REPO"/.config/i3/scripts/*.sh ~/.config/i3/scripts/
 cp "$REPO"/.config/i3/blocks/* ~/.config/i3/blocks/
 chmod +x ~/.config/i3/clipboard_fix.sh ~/.config/i3/scripts/* ~/.config/i3/blocks/*
 

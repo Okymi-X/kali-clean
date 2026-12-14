@@ -30,7 +30,7 @@ An existing `~/.zshrc` and `~/.tmux.conf` are backed up to `.bak` copies before 
 | `.config/i3/config` | window manager, keybindings, bar |
 | `.config/i3/i3blocks.conf` | status bar: cpu, memory, disk, network, clock |
 | `.config/i3/blocks/` | the blocklet scripts (i3blocks ships only the daemon) |
-| `.config/i3/scripts/open-terminal-cwd.sh` | new terminal opens in the focused window's cwd |
+| `.config/i3/scripts/` | terminal-in-cwd, system menu, keybindings list |
 | `.config/i3/clipboard_fix.sh` | keeps clipboard contents after the owner exits |
 | `.config/alacritty/alacritty.toml` | terminal colors and font |
 | `.config/rofi/` | launcher + `contour` theme |
@@ -44,27 +44,39 @@ An existing `~/.zshrc` and `~/.tmux.conf` are backed up to `.bak` copies before 
 
 ## Keys
 
-Mod is Super.
+Mod is Super. Bindings follow Omarchy; `mod+k` lists them all in rofi.
 
 | Key | Action |
 | --- | --- |
 | `mod+Return` | terminal in the current directory |
-| `mod+d` | rofi |
-| `mod+Shift+f` | firefox |
-| `mod+P` | flameshot |
-| `mod+Shift+q` | close window |
-| `mod+Shift+w` | close every window on this workspace |
-| `mod+j/k/l/;` | focus left/down/up/right (arrows work too) |
-| `mod+Shift+` same | move window |
-| `mod+h` / `mod+v` | split horizontal / vertical |
+| `mod+Alt+Return` | terminal attached to tmux session `Work` |
+| `mod+Shift+Return` / `mod+Shift+b` | firefox (`+Alt` private) |
+| `mod+Shift+f` | file manager |
+| `mod+Space` / `mod+Alt+Space` | app launcher |
+| `mod+Escape` | system menu (lock, logout, suspend, reboot, shutdown) |
+| `mod+k` | keybindings |
+| `Print` / `mod+Ctrl+Alt+c` | screenshot |
+| `mod+c` / `mod+v` / `mod+x` | universal copy / paste / cut |
+| `mod+w` / `mod+q` | close window |
+| `Ctrl+Alt+Delete` | close all windows |
 | `mod+f` | fullscreen |
-| `mod+s` / `mod+w` / `mod+e` | stacking / tabbed / split |
-| `mod+Shift+space` | float |
-| `mod+1..9` | workspace |
-| `mod+Shift+1..9` | move window to workspace |
+| `mod+t` | toggle floating |
+| `mod+j` | toggle split direction |
+| `mod+o` | pop window out (float + sticky) |
+| `mod+Arrows` | focus |
+| `mod+Shift+Arrows` | swap window |
+| `Alt+Tab` / `Shift+Alt+Tab` | next / previous window |
+| `Ctrl+Alt+Tab` | next monitor |
+| `mod+minus` / `mod+equal` | grow / shrink width (`+Shift` height, `+Alt` a little, `+Ctrl` a lot) |
+| `mod+s` / `mod+Alt+s` | show scratchpad / send window to it |
+| `mod+1..0` | workspace |
+| `mod+Shift+1..0` | move window to workspace and follow |
+| `mod+Shift+Alt+1..0` | move window to workspace silently |
+| `mod+Tab` / `mod+Shift+Tab` / `mod+Ctrl+Tab` | next / previous / last workspace |
+| `mod+Ctrl+l` | lock |
+| `mod+Shift+l` | blank screens |
 | `mod+r` | resize mode |
-| `mod+Shift+c` | reload config |
-| `mod+Shift+e` | exit i3 |
+| `mod+Shift+c` / `mod+Shift+r` | reload / restart i3 |
 
 ## Compositor
 
