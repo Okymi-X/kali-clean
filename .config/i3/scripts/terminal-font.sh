@@ -1,11 +1,11 @@
 #!/bin/bash
 # Terminal font size follows a base size minus an offset, like Omarchy's
-# terminal-font-follow (base 16, offset -2 -> 14). Alacritty reloads live.
+# terminal-font-follow (Pebl3 size 13: base 15, offset -2). Alacritty reloads live.
 #   terminal-font.sh up|down|reset|apply
 set -u
 state=~/.config/kali-clean/font-base
 conf=~/.config/alacritty/alacritty.toml
-default=16
+default=15
 offset=${TERMINAL_FONT_OFFSET:--2}
 
 base=$(cat "$state" 2>/dev/null)
