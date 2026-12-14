@@ -39,6 +39,7 @@ An existing `~/.zshrc` and `~/.tmux.conf` are backed up to `.bak` copies before 
 | `.config/gtk-3.0/settings.ini` | Arc-Dark + Papirus-Dark |
 | `.config/firefox/` | `userChrome.css`, `userContent.css`, prefs |
 | `.tmux.conf` | Omarchy tmux keybindings + Ctrl+Space prefix layer, TPM plugins |
+| `.config/flyline/` | Flyline Bash line editor + prompt, aliases, `tgt` target helper; tmux panes run Bash with it |
 | `.zshrc` | oh-my-zsh, autosuggestions, syntax highlighting, cwd tracking |
 | `.fehbg` / `.wallpaper/` | wallpaper |
 

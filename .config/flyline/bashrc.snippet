@@ -1,0 +1,10 @@
+# >>> flyline >>>
+# Skip Flyline when bash is spawned by a tool rather than a terminal (penelope's agent,
+# pty.spawn/script shell upgrades, nc/socat shells). Flyline takes over the TTY, waits for
+# cursor-position replies those tools never send, then panics and EOFs the shell.
+__flyline_parent=$(ps -o comm= -p "$PPID" 2>/dev/null)
+if [[ $- == *i* && -z ${FLYLINE_DISABLE:-} && ! $__flyline_parent =~ ^(python.*|perl|php.*|ruby|node|nc|ncat|socat|script|expect|penelope)$ ]]; then
+    [[ -r "$HOME/.config/flyline/init.bash" ]] && source "$HOME/.config/flyline/init.bash"
+fi
+unset __flyline_parent
+# <<< flyline <<<
