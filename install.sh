@@ -65,7 +65,7 @@ PACKAGES=(
     arandr flameshot thunar lxappearance arc-theme papirus-icon-theme imagemagick
     alacritty "firefox-esr|firefox"
     zsh zsh-autosuggestions zsh-syntax-highlighting
-    tmux xclip
+    tmux xclip btop neovim gnome-calculator pulseaudio-utils playerctl brightnessctl
 )
 
 to_install=()
