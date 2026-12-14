@@ -100,7 +100,7 @@ else
 fi
 
 # ---------------------------------------------------------------- font
-if fc-list 2>/dev/null | grep -qi 'Geist Mono'; then
+if [ -n "$(fc-list ':family=Geist Mono' 2>/dev/null)" ]; then
     log "Geist Mono already installed"
 else
     log "Installing Geist Mono"

@@ -15,13 +15,18 @@ cd kali-clean
 ./install.sh
 ```
 
-It updates the system, installs i3 (gaps are built in since 4.22) and the other
-packages it needs, installs Geist Mono, and copies every config in
-this repo into `~`. Expect it to take a while.
+It installs only the packages that are missing (picking `picom` or `compton`,
+`firefox-esr` or `firefox`, whichever the repos have), repairs an interrupted
+dpkg first, installs Geist Mono, Flyline and the tmux plugins, and copies every
+config in this repo into `~`. `./install.sh --upgrade` also runs a full system
+upgrade first.
+
+It is safe to re-run, including on a machine where i3 is already set up: any
+config it would replace is kept as `<file>.bak-<timestamp>` when its contents
+differ, i3 validates the new config, and a running i3 is reloaded. Problems
+that do not stop the install are listed at the end.
 
 Reboot afterwards and pick i3 from the session menu on the login screen.
-
-An existing `~/.zshrc` and `~/.tmux.conf` are backed up to `.bak` copies before they get replaced.
 
 ## What it sets up
 
