@@ -31,6 +31,9 @@
 ## Flyline
 - 2026-12-15 T-014: flycomp synthesis must be turned on explicitly (flyline suggestions flycomp --enabled true); --use-flycomp alone only consumes results. With it, Tab completes subcommands/options/args (git, ls, apt, systemctl) via man/--help under bwrap, cached in ~/.cache/flyline/flycomp. Needs bwrap + man-db. Some commands with odd help formats (e.g. `ip -`) still fall back to files.
 
+## Flyline cursor/completion
+- 2026-12-15 T-015: the "blue line" was Flyline's animated cursor (set-cursor --backend flyline --style accent --interpolate 18) streaking across redraws; fixed by set-cursor --backend terminal. nxc/netexec can't be synthesised by flycomp (Python --help), so register argcomplete for them UNCONDITIONALLY (not gated on command -v, since tooling-env adds ~/.local/bin to PATH after flyline init runs). Do not flycomp-blacklist them, or flyline skips the complete spec and falls back to files.
+
 ## Commands
 - bash -n install.sh   # syntax check
 - ./install.sh         # idempotent install; ./install.sh --upgrade also upgrades the system

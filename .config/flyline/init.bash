@@ -56,10 +56,18 @@ HISTFILESIZE=100000
 shopt -s histappend cmdhist
 PROMPT_COMMAND='history -a; history -n'
 
-# Pipx installs some executables without registering their native completion
-# definitions. Avoid preloading NetExec/nxc argcomplete here: it starts Python
-# during completion and makes inline suggestions pause while typing those tools.
-complete -r nxc netexec NetExec 2>/dev/null || true
+# NetExec/nxc complete through argcomplete (Python). Registering it makes Tab
+# offer real nxc flags and protocols; the only cost is a ~0.3s pause on the Tab
+# itself (flycomp cannot parse nxc's Python --help, so without this it falls
+# back to filenames).
+# Register unconditionally: argcomplete only needs the command name, not the
+# command on PATH (tooling-env may add ~/.local/bin after this runs).
+if command -v register-python-argcomplete >/dev/null 2>&1; then
+    for __flyline_ac in nxc netexec; do
+        eval "$(register-python-argcomplete "$__flyline_ac" 2>/dev/null)" 2>/dev/null
+    done
+    unset __flyline_ac
+fi
 for __flyline_completion in \
     bloodyAD bloodyad certipy certipy-ad \
     zeek pipx htb htbx \
@@ -90,18 +98,9 @@ flyline set-style --default-theme dark \
     "opening-and-closing-pair=bold $FLYLINE_ACCENT" \
     "matching-char=bold $FLYLINE_BACKGROUND on $FLYLINE_YELLOW" \
     "selected-text=bold $FLYLINE_BACKGROUND on $FLYLINE_ACCENT"
-if [[ "${TERM,,}:${TERM_PROGRAM,,}" == *kitty* || -n "${TMUX:-}" ]]; then
-    # Kitty and tmux need the native cursor for reliable prompt-state detection.
-    flyline set-cursor --backend terminal
-else
-    flyline set-cursor \
-        --backend flyline \
-        --style "$FLYLINE_ACCENT" \
-        --effect fade \
-        --effect-easing in-out-sine \
-        --interpolate 18 \
-        --interpolate-easing out-cubic
-fi
+# Use the terminal's own cursor everywhere. Flyline's animated cursor renders a
+# blue accent bar that leaves a trailing streak across redraws (the "blue line").
+flyline set-cursor --backend terminal
 # Keep Backspace/Delete to one character; Ctrl+Backspace/Delete handles words.
 flyline editor \
     --auto-close-chars false \
@@ -111,8 +110,7 @@ flyline suggestions \
     --auto-suggest true \
     --use-flycomp true \
     --sort-order mtime \
-    --num-suggestion-rows 6 \
-    --flycomp-blacklist nxc netexec NetExec
+    --num-suggestion-rows 6
 # Turn on flycomp synthesis so Tab completes commands, subcommands and options
 # (git checkout, ls --all, ...) instead of only filenames. It parses man pages
 # or `cmd --help` under a bwrap sandbox and caches the result, so the first
@@ -120,7 +118,7 @@ flyline suggestions \
 flyline suggestions flycomp \
     --enabled true \
     --strategy man-page-then-run-help \
-    --timeout-ms 5000 \
+    --timeout-ms 8000 \
     --output-dir "$HOME/.cache/flyline/flycomp"
 flyline suggestions set-fuzzy-mode all
 if [[ -n "${TMUX:-}" ]]; then
