@@ -28,6 +28,9 @@
 ## sudo
 - 2026-12-15 T-011: /etc/sudoers.d/kali-clean-path sets Defaults secure_path with the per-user bin dirs so `sudo nxc`/`sudo certipy`/`sudo mitm6` resolve. Tradeoff: user-writable dirs in root's secure_path, acceptable on a single-user pentest box. Regenerated from $HOME by tooling.sh env phase.
 
+## Flyline
+- 2026-12-15 T-014: flycomp synthesis must be turned on explicitly (flyline suggestions flycomp --enabled true); --use-flycomp alone only consumes results. With it, Tab completes subcommands/options/args (git, ls, apt, systemctl) via man/--help under bwrap, cached in ~/.cache/flyline/flycomp. Needs bwrap + man-db. Some commands with odd help formats (e.g. `ip -`) still fall back to files.
+
 ## Commands
 - bash -n install.sh   # syntax check
 - ./install.sh         # idempotent install; ./install.sh --upgrade also upgrades the system
