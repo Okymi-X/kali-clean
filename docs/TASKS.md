@@ -105,3 +105,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-008
 - Acceptance: Alacritty and tmux run Bash so Flyline loads; Flyline renders the simple robbyrussell prompt (coloured arrow, cyan basename, git:(branch) with dirty mark) instead of its fancy box; zsh stays the login shell; the prompt looks the same as before
 - Verification: on the LAN test laptop install.sh deploys git-prompt.sh (755); screenshot shows the arrow + cwd prompt with Flyline syntax highlighting active; git-prompt.sh prints the git branch segment in a repo and nothing in /tmp; tmux + alacritty both run bash; FLYLINE_LAST_COMMAND_DURATION reference removed (2026-12-15)
+
+## T-014 Flyline completes commands/options/arguments, not just files
+- Status: done
+- Type: fix
+- Branch: feat/T-014-flycomp
+- Depends: T-013
+- Acceptance: flyline suggestions flycomp --enabled true in init.bash so Tab synthesizes completions (subcommands, options, arguments) from man pages / --help under the bwrap sandbox, cached under ~/.cache/flyline/flycomp
+- Verification: on the LAN test laptop, fresh bash+flyline from the config: git chec->git checkout; ls -- lists 69 options; apt inst->apt install with package args (73371); systemctl --no lists --no-block/--no-pager/etc. bwrap and man present (2026-12-15)

@@ -113,6 +113,15 @@ flyline suggestions \
     --sort-order mtime \
     --num-suggestion-rows 6 \
     --flycomp-blacklist nxc netexec NetExec
+# Turn on flycomp synthesis so Tab completes commands, subcommands and options
+# (git checkout, ls --all, ...) instead of only filenames. It parses man pages
+# or `cmd --help` under a bwrap sandbox and caches the result, so the first
+# completion of a command is slower and the rest are instant.
+flyline suggestions flycomp \
+    --enabled true \
+    --strategy man-page-then-run-help \
+    --timeout-ms 5000 \
+    --output-dir "$HOME/.cache/flyline/flycomp"
 flyline suggestions set-fuzzy-mode all
 if [[ -n "${TMUX:-}" ]]; then
     # Inside tmux, tmux owns the mouse: wheel scroll, drag-to-copy and clicks
