@@ -6,7 +6,7 @@
 
 ## Decisions
 - 2026-12-15 T-004: aliases and functions live in .config/shell/common.sh, sourced by .zshrc and flyline/init.bash; keep it Bash+zsh portable (no ${x,,}, read -a, zsh glob qualifiers outside eval).
-- 2026-12-15 T-006: Alacritty ([terminal.shell] /bin/bash) and tmux (default-shell /bin/bash) both run Bash with Flyline; zsh stays the login shell. Supersedes T-003.
+- 2026-12-15 T-008: default prompt is the simple zsh robbyrussell prompt in BOTH Alacritty and tmux (both open the login shell). No Flyline/bash override on the terminal. Supersedes T-003/T-006. Flyline stays installed for explicit bash use only.
 - 2026-12-15 T-001: Xft.dpi is pinned to 96 in .Xresources so Alacritty (winit) does not scale fonts by ~1.7x on a 1920x1200 panel.
 - 2026-12-15 T-001: Intel LPSS PCI controllers are kept out of runtime suspend via udev to stop touchpad "Touch jump" hesitation.
 
@@ -23,7 +23,7 @@
 - Running install.sh over SSH needs a TTY (ssh -tt) with sudo pre-validated, since it calls sudo repeatedly.
 
 ## Payloads
-- 2026-12-15 T-007: ./tooling.sh --only payloads stages ~/payloads/{linux,windows,scripts}; served by the servepl alias. Release tags pinned in PAYLOAD_DL/PAYLOAD_ZIP/PAYLOAD_GIT; PEASS uses /releases/latest/download. ~/payloads is gitignored (not committed, ~482M).
+- 2026-12-15 T-007: T-008: payloads live in /opt/payloads/{linux,windows,scripts} (owned by the user, migrated from ~/payloads); served by the servepl alias. Release tags pinned in PAYLOAD_DL/PAYLOAD_ZIP/PAYLOAD_GIT; PEASS uses /releases/latest/download. ~/payloads is gitignored (not committed, ~482M).
 
 ## Commands
 - bash -n install.sh   # syntax check

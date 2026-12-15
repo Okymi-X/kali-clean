@@ -206,8 +206,8 @@ RELEASE_BINS=(
     "ngrok|https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz|tgz:ngrok"
 )
 
-# Offensive payloads staged under ~/payloads for transfer to targets (served by
-# the `servepl` alias). Authorized HTB/CTF/lab use. Versions are pinned; bump here.
+# Offensive payloads staged under /opt/payloads for transfer to targets (served
+# by the `servepl` alias). Authorized HTB/CTF/lab use. Versions are pinned here.
 #
 # Git repos cloned whole: "dest-under-payloads|url"
 PAYLOAD_GIT=(
@@ -575,7 +575,17 @@ install_extras() {
 
 # ---------------------------------------------------------------- payloads
 install_payloads() {
-    local root=~/payloads entry dest url kind ex dir name tmp member
+    local root=/opt/payloads entry dest url kind ex dir name tmp member
+    # /opt needs root to create; own it by the user so updates need no sudo.
+    if [ ! -d "$root" ]; then
+        run sudo install -d -o "$USER" -g "$USER" -m 755 "$root" || { fail "mkdir $root"; return 1; }
+    fi
+    [ -O "$root" ] || run sudo chown "$USER:$USER" "$root"
+    # Migrate a previous ~/payloads into /opt the first time.
+    if [ "$DRY" -eq 0 ] && [ -d ~/payloads ] && [ -n "$(ls -A ~/payloads 2>/dev/null)" ]; then
+        log "Migrating ~/payloads -> $root"
+        cp -an ~/payloads/. "$root"/ && rm -rf ~/payloads && ok "moved existing payloads"
+    fi
     mkdir -p "$root"/{linux,windows,scripts}
 
     log "Payload script repos (${#PAYLOAD_GIT[@]})"
@@ -701,7 +711,7 @@ want go    && { log "Go tools (${#GO_TOOLS[@]})"; install_go; }
 want cargo && { log "cargo tools (${#CARGO_TOOLS[@]})"; install_cargo; }
 want npm   && { log "npm tools (${#NPM_TOOLS[@]})"; install_npm; }
 want extras && install_extras
-want payloads && { log "Payloads under ~/payloads"; install_payloads; }
+want payloads && { log "Payloads under /opt/payloads"; install_payloads; }
 want dev   && install_dev
 want aliases && install_aliases
 
