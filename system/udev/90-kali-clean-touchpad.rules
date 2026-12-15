@@ -1,0 +1,4 @@
+# Keep the Intel LPSS controllers (I2C buses for laptop touchpads) out of
+# runtime suspend. When they sleep between movements the pointer hesitates on
+# the first motion and libinput reports "Touch jump detected and discarded".
+ACTION=="add|bind", SUBSYSTEM=="pci", DRIVER=="intel-lpss", ATTR{power/control}="on"
