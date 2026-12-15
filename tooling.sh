@@ -632,6 +632,19 @@ install_payloads() {
         fi
         rm -rf "$tmp"
     done
+
+    # Attacker-side pivot tools: expose on PATH (the agents stay target-only payloads).
+    log "Pivot tools on PATH"
+    local link target
+    for link in chisel ligolo-proxy; do
+        target=$root/linux/$link
+        if [ "$DRY" -eq 1 ]; then echo "    would link $link"; continue; fi
+        if [ -x "$target" ]; then
+            ln -sfn "$target" ~/.local/bin/"$link" && ok "$link -> $target"
+        else
+            fail "$link missing at $target"
+        fi
+    done
 }
 
 # ---------------------------------------------------------------- dev

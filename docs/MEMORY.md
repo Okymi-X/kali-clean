@@ -23,7 +23,7 @@
 - Running install.sh over SSH needs a TTY (ssh -tt) with sudo pre-validated, since it calls sudo repeatedly.
 
 ## Payloads
-- 2026-12-15 T-007: T-008: payloads live in /opt/payloads/{linux,windows,scripts} (owned by the user, migrated from ~/payloads); served by the servepl alias. Release tags pinned in PAYLOAD_DL/PAYLOAD_ZIP/PAYLOAD_GIT; PEASS uses /releases/latest/download. ~/payloads is gitignored (not committed, ~482M).
+- 2026-12-15 T-007: T-008: payloads live in /opt/payloads/{linux,windows,scripts} (owned by the user, migrated from ~/payloads); served by the servepl alias; attacker-side chisel and ligolo-proxy symlinked into ~/.local/bin (agents stay payload-only). Release tags pinned in PAYLOAD_DL/PAYLOAD_ZIP/PAYLOAD_GIT; PEASS uses /releases/latest/download. ~/payloads is gitignored (not committed, ~482M).
 
 ## Commands
 - bash -n install.sh   # syntax check

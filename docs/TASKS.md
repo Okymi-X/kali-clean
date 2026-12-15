@@ -73,3 +73,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-008
 - Acceptance: no tracked backup/temp files; config files end with a single newline; merged task branches deleted; teamflow check passes; main pushed
 - Verification: git ls-files | grep bak/swp/orig -> none; alacritty.toml ends with one newline; 9 merged branches deleted; teamflow check -> 0 errors (2026-12-15)
+
+## T-010 Expose chisel and ligolo-proxy on PATH
+- Status: done
+- Type: feat
+- Branch: feat/T-010-pivot-path
+- Depends: T-008
+- Acceptance: the attacker-side pivot tools chisel and ligolo-proxy are symlinked into ~/.local/bin from /opt/payloads/linux; agents stay payload-only
+- Verification: on the LAN test laptop ./tooling.sh --only payloads -> "chisel -> /opt/payloads/linux/chisel", "ligolo-proxy -> ..."; zsh command -v resolves both to ~/.local/bin; chisel --version 1.12.0, ligolo-proxy 0.9.3 run (2026-12-15)
