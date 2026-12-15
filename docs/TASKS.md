@@ -113,3 +113,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-013
 - Acceptance: flyline suggestions flycomp --enabled true in init.bash so Tab synthesizes completions (subcommands, options, arguments) from man pages / --help under the bwrap sandbox, cached under ~/.cache/flyline/flycomp
 - Verification: on the LAN test laptop, fresh bash+flyline from the config: git chec->git checkout; ls -- lists 69 options; apt inst->apt install with package args (73371); systemctl --no lists --no-block/--no-pager/etc. bwrap and man present (2026-12-15)
+
+## T-015 Fix the blue cursor streak and make nxc/netexec complete
+- Status: done
+- Type: fix
+- Branch: fix/T-015-cursor-nxc
+- Depends: T-014
+- Acceptance: Flyline uses the terminal's native cursor (no blue animated trail); nxc and netexec Tab-complete real flags via argcomplete, registered unconditionally so PATH ordering in .bashrc does not matter
+- Verification: on the LAN test laptop, fresh Alacritty shows a plain block cursor with no blue streak; from init.bash complete -p nxc is set and nxc --<Tab> lists --debug/--dns-server/--dns-timeout/--help (14) in ~0.25s; the old blue-line terminals are pre-fix sessions (2026-12-15)
