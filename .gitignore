@@ -1,2 +1,5 @@
 i3-gaps/
 *.bak
+
+# Staged offensive payloads (downloaded by tooling.sh, large, not part of the repo)
+/payloads/

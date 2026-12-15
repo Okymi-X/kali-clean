@@ -49,3 +49,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-005
 - Acceptance: per-user tools win PATH with no shadowing of system commands (ping, split, net, smbclient); removable Kali duplicates are removed; no broken links in ~/.local/bin; Alacritty and tmux panes both start Bash with Flyline
 - Verification: on the LAN test laptop ./tooling.sh --yes --only clean -> removed 14 packages (ffuf subfinder penelope python3-lsassy python3-pypykatz python3-msldap python3-masky python3-dploot python3-pywerview dotnet-6.0 stack); --only aliases -> removed shadowing links mimikatz net ping6 ping smbclient split; ping/split/net/smbclient resolve to /usr/bin; find ~/.local/bin -xtype l -> none; secretsdump, bloodhound-ce-python, certipy, sqlmap, ffuf, subfinder, httpx, lsassy, dotnet start; nxc --version prints 1.5.1; Alacritty screenshot shows Flyline prompt with shell=/bin/bash; tmux new-window pane_current_command bash (2026-12-15)
+
+## T-007 Stage offensive payload collection under ~/payloads
+- Status: done
+- Type: feat
+- Branch: feat/T-007-payloads
+- Depends: T-005
+- Acceptance: tooling.sh payloads phase populates ~/payloads/{linux,windows,scripts} with PEASS, pspy, chisel, ligolo, the potato collection (GodPotato, PrintSpoofer, RoguePotato, JuicyPotatoNG, SigmaPotato, RunasCs), SharpCollection and the PowerShell script repos (nishang, PowerSploit, PrivescCheck, Powermad); servepl serves ~/payloads; terminal prompt unchanged
+- Verification: on the LAN test laptop ./tooling.sh --only payloads -> 5 repos + 20 files + 3 archives all ok; file(1) confirms linux ELF (pspy64, chisel, ligolo-agent/proxy) and Windows PE (potatoes, winPEAS, chisel.exe); chisel --version 1.12.0, pspy v1.2.1, ligolo 0.9.3 run; ps1 counts nishang 87 / PowerSploit 34 / PrivescCheck 35; SharpCollection 786 exe; ~/payloads 482M (2026-12-15)
