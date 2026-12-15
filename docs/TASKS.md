@@ -97,3 +97,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-011
 - Acceptance: README documents the simple zsh prompt, .Xresources, touchpad udev, flameshot fix, docker, /opt/payloads, chisel/ligolo-proxy on PATH and the sudo secure_path drop-in; the garbled flyline row and stale pipx count/phase list are fixed; tooling.sh --help lists the payloads phase
 - Verification: bash -n tooling.sh ok; README table and tooling section render without the duplicated flyline text; pipx count 100, phase list includes payloads; MEMORY payload line de-duplicated (2026-12-15)
+
+## T-013 Run Flyline with the simple robbyrussell prompt
+- Status: done
+- Type: feat
+- Branch: feat/T-013-flyline-simple-prompt
+- Depends: T-008
+- Acceptance: Alacritty and tmux run Bash so Flyline loads; Flyline renders the simple robbyrussell prompt (coloured arrow, cyan basename, git:(branch) with dirty mark) instead of its fancy box; zsh stays the login shell; the prompt looks the same as before
+- Verification: on the LAN test laptop install.sh deploys git-prompt.sh (755); screenshot shows "➜  tmp" with Flyline syntax highlighting active; git-prompt.sh prints git:(main) ✗ in a repo and nothing in /tmp; tmux + alacritty both run bash; FLYLINE_LAST_COMMAND_DURATION reference removed (2026-12-15)

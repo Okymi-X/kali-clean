@@ -47,16 +47,18 @@ Reboot afterwards and pick i3 from the session menu on the login screen.
 | `.config/gtk-3.0/settings.ini` | Arc-Dark + Papirus-Dark |
 | `.config/firefox/` | `userChrome.css`, `userContent.css`, prefs |
 | `.tmux.conf` | Omarchy tmux keybindings + Ctrl+Space prefix layer, TPM plugins |
-| `.config/flyline/` | Flyline Bash line editor + prompt (used in explicit Bash sessions) |
+| `.config/flyline/` | Flyline Bash line editor; `git-prompt.sh` renders the simple prompt; aliases via `common.sh` |
 | `.config/shell/common.sh` | aliases and functions shared by zsh and Bash (`server`, `myip`, `mytun0`, `tgt`, `vpn`, ...) |
 | `.zshrc` | oh-my-zsh, the simple robbyrussell prompt, autosuggestions, syntax highlighting, cwd tracking |
 | `.Xresources` | screen DPI pin (keeps Alacritty fonts from scaling up) |
 | `system/udev/` | touchpad LPSS rule (installed to `/etc/udev/rules.d`) |
 | `.fehbg` / `.wallpaper/` | wallpaper |
 
-The login shell is zsh with the simple robbyrussell prompt, and both a plain
-Alacritty window and tmux panes open it, so the prompt looks the same
-everywhere. The helpers in `.config/shell/common.sh` load in zsh and Bash alike.
+A plain Alacritty window and tmux panes run Bash with Flyline (its line editor,
+history and autosuggestions), configured to show the same simple robbyrussell
+prompt — coloured arrow, current directory, `git:(branch)`. zsh stays the login
+shell (SSH, scripts), also with the robbyrussell prompt, so the prompt looks the
+same everywhere. The helpers in `.config/shell/common.sh` load in both shells.
 
 ## Keys
 
