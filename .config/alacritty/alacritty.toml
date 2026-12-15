@@ -595,3 +595,8 @@ lines = 0
 [window.padding]
 x = 12
 y = 12
+
+# Run Bash so Flyline loads; Flyline renders the same simple prompt. zsh stays
+# the login shell (SSH, scripts).
+[terminal.shell]
+program = "/bin/bash"

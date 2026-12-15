@@ -211,6 +211,7 @@ else
     rm -rf "$tmp"
 fi
 place "$REPO"/.config/flyline/init.bash ~/.config/flyline/init.bash
+place "$REPO"/.config/flyline/git-prompt.sh ~/.config/flyline/git-prompt.sh 755
 touch ~/.bashrc
 grep -q '>>> flyline >>>' ~/.bashrc || cat "$REPO"/.config/flyline/bashrc.snippet >> ~/.bashrc
 

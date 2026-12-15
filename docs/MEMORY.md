@@ -6,7 +6,7 @@
 
 ## Decisions
 - 2026-12-15 T-004: aliases and functions live in .config/shell/common.sh, sourced by .zshrc and flyline/init.bash; keep it Bash+zsh portable (no ${x,,}, read -a, zsh glob qualifiers outside eval).
-- 2026-12-15 T-008: default prompt is the simple zsh robbyrussell prompt in BOTH Alacritty and tmux (both open the login shell). No Flyline/bash override on the terminal. Supersedes T-003/T-006. Flyline stays installed for explicit bash use only.
+- 2026-12-15 T-013: Alacritty and tmux run Bash with Flyline, but Flyline renders the SIMPLE robbyrussell prompt (arrow + cyan basename + git:(branch) via .config/flyline/git-prompt.sh), not its fancy box. Prompt look is unchanged from the zsh one. zsh stays the login shell. Supersedes T-008.
 - 2026-12-15 T-001: Xft.dpi is pinned to 96 in .Xresources so Alacritty (winit) does not scale fonts by ~1.7x on a 1920x1200 panel.
 - 2026-12-15 T-001: Intel LPSS PCI controllers are kept out of runtime suspend via udev to stop touchpad "Touch jump" hesitation.
 

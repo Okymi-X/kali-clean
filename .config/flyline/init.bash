@@ -123,43 +123,35 @@ else
     flyline mouse --mode smart --change-shape true
 fi
 
-# Asynchronous Git state and command duration keep the prompt informative
-# without making large repositories delay the next command.
-if command -v starship >/dev/null 2>&1; then
-    flyline create-prompt-widget custom \
-        --name FLYLINE_GIT \
-        --command 'starship module git_branch' \
-        --placeholder prev
-else
-    flyline create-prompt-widget custom \
-        --name FLYLINE_GIT \
-        --command /usr/bin/true
-fi
-flyline create-prompt-widget last-command-duration \
-    --name FLYLINE_LAST_COMMAND_DURATION
+# Keep the simple robbyrussell prompt (what zsh shows), computed asynchronously
+# so large repositories do not delay the next command. The prompt look does not
+# change; Flyline only adds its line editor, history and autosuggestions.
+flyline create-prompt-widget custom \
+    --name FLYLINE_GIT \
+    --command "$HOME/.config/flyline/git-prompt.sh"
 
 __flyline_update_prompt() {
     local last_status=$?
-    local prompt_mark prompt_colour
+    local arrow_colour
 
     history -a
     history -n
 
+    # Bold green arrow after success, bold red after a failed command.
     if (( last_status == 0 )); then
-        prompt_mark='$'
-        prompt_colour="\\[\\e[1;38;2;${FLYLINE_GREEN_RGB}m\\]"
+        arrow_colour="\\[\\e[1;32m\\]"
     else
-        prompt_mark="!${last_status} $"
-        prompt_colour="\\[\\e[1;38;2;${FLYLINE_RED_RGB}m\\]"
+        arrow_colour="\\[\\e[1;31m\\]"
     fi
 
-    PS1="\\[\\e[38;2;${FLYLINE_ACCENT_RGB}m\\]╭─[\\[\\e[1;38;2;${FLYLINE_CYAN_RGB}m\\]\\u@\\h\\[\\e[38;2;${FLYLINE_ACCENT_RGB}m\\]]─[\\[\\e[1;38;2;${FLYLINE_MAGENTA_RGB}m\\]\\w\\[\\e[38;2;${FLYLINE_ACCENT_RGB}m\\]]\\[\\e[0m\\] FLYLINE_GIT\\n\\[\\e[38;2;${FLYLINE_ACCENT_RGB}m\\]╰─${prompt_colour}${prompt_mark}\\[\\e[0m\\] "
+    # robbyrussell: coloured arrow, cyan basename, then the git segment.
+    PS1="${arrow_colour}➜\\[\\e[0m\\]  \\[\\e[36m\\]\\W\\[\\e[0m\\] FLYLINE_GIT "
 }
 
-# Flyline supports a right prompt and transient prompts directly.
-RPS1="\\[\\e[38;2;${FLYLINE_MUTED_RGB}m\\]\\D{%H:%M} · FLYLINE_LAST_COMMAND_DURATION\\[\\e[0m\\]\\n"
-PS1_FILL="\\[\\e[38;2;${FLYLINE_MUTED_RGB}m\\]─\\[\\e[0m\\]"
-PS1_FINAL="\\[\\e[38;2;${FLYLINE_GREEN_RGB}m\\]$\\[\\e[0m\\] "
+# Single-line prompt: no right prompt, no fill, no transient rewrite.
+RPS1=''
+PS1_FILL=''
+PS1_FINAL=''
 RPS1_FINAL=''
 PS1_FILL_FINAL=''
 PROMPT_COMMAND=(__flyline_update_prompt)
