@@ -11,6 +11,10 @@
 - 2026-12-15 T-001: Intel LPSS PCI controllers are kept out of runtime suspend via udev to stop touchpad "Touch jump" hesitation.
 
 ## Pitfalls
+- Flameshot 14 captures via xdg-desktop-portal, which has no Screenshot backend under i3; install.sh sets useX11LegacyScreenshot=true or the capture hangs silently.
+- Kali's docker.io ships only the daemon; the docker command is in docker-cli.
+- tooling.sh clean must not remove python3-impacket, sqlmap and similar: legion, enum4linux, set etc. depend on them, so clean keeps those per package.
+- Over ssh the login shell is zsh: a bare ====== word triggers equals expansion and aborts the command line.
 - Aliases defined before functions in common.sh expand inside Bash function bodies (rm -> rm -i); use `command rm` in functions.
 - Debian installs bat as batcat; common.sh aliases bat accordingly.
 - Running install.sh over SSH needs a TTY (ssh -tt) with sudo pre-validated, since it calls sudo repeatedly.
