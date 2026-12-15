@@ -59,6 +59,19 @@ history and autosuggestions), configured to show the same simple robbyrussell
 prompt — coloured arrow, current directory, `git:(branch)`. zsh stays the login
 shell (SSH, scripts), also with the robbyrussell prompt, so the prompt looks the
 same everywhere. The helpers in `.config/shell/common.sh` load in both shells.
+Flyline uses the terminal's own cursor, so there is no animated accent bar.
+
+Tab completion resolves the per-user security tools that pipx, Go and Cargo
+install, which otherwise fall back to filenames:
+
+- `nxc`, `netexec`, `certipy` and `checkov` complete subcommands, flags and
+  values through their own argcomplete engine (specs cached under
+  `~/.cache/flyline/` so shell startup stays near 0.6s).
+- Every other tool in `~/.local/bin`, `~/go/bin`, `~/.cargo/bin` — and the Go
+  CLIs Kali ships in `/usr/bin` (nuclei, httpx, naabu, katana, ...) — completes
+  its real options through `_kc_opts`, which reads the tool's `--help` on demand
+  and offers both single-dash (`-dc-ip`, `-silent`) and double-dash (`--domain`)
+  flags. System commands (git, apt) keep their bash-completion specs.
 
 ## Keys
 
