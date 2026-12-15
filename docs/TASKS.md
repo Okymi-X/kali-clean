@@ -81,3 +81,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-008
 - Acceptance: the attacker-side pivot tools chisel and ligolo-proxy are symlinked into ~/.local/bin from /opt/payloads/linux; agents stay payload-only
 - Verification: on the LAN test laptop ./tooling.sh --only payloads -> "chisel -> /opt/payloads/linux/chisel", "ligolo-proxy -> ..."; zsh command -v resolves both to ~/.local/bin; chisel --version 1.12.0, ligolo-proxy 0.9.3 run (2026-12-15)
+
+## T-011 Per-user tools resolve under sudo
+- Status: done
+- Type: feat
+- Branch: feat/T-011-sudo-securepath
+- Depends: T-005
+- Acceptance: tooling.sh installs /etc/sudoers.d/kali-clean-path (validated by visudo) extending secure_path with ~/.local/bin, ~/go/bin, ~/.cargo/bin, ~/.dotnet, ~/.pdtm/go/bin, ~/.npm-global/bin so sudo <tool> resolves per-user installs
+- Verification: on the LAN test laptop ./tooling.sh --only env -> "sudo resolves ..."; sudo sh -c 'command -v' finds nxc, certipy, chisel, ligolo-proxy, mitm6, bloodyAD in ~/.local/bin and impacket/sqlmap too; drop-in is root:root 0440, visudo -cq passes (2026-12-15)

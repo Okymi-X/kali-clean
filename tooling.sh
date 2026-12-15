@@ -330,6 +330,26 @@ phase_env() {
     fi
     ok "$envfile (sourced from ~/.bashrc and ~/.zshrc)"
 
+    log "sudo secure_path (per-user tool dirs resolve under sudo)"
+    # Without this, `sudo nxc`/`sudo responder`/`sudo certipy` fail: sudo ignores
+    # the caller's PATH and only searches its own secure_path. Extend it with the
+    # per-user bin dirs so tools installed there resolve when run as root.
+    local sudoers=/etc/sudoers.d/kali-clean-path
+    local user_dirs="$HOME/.local/bin:$HOME/go/bin:$HOME/.cargo/bin:$HOME/.dotnet:$HOME/.pdtm/go/bin:$HOME/.npm-global/bin"
+    local secure="$user_dirs:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    if [ "$DRY" -eq 1 ]; then
+        echo "    would set secure_path for sudo -> $secure"
+    else
+        local tmp; tmp=$(mktemp)
+        printf '# kali-clean: resolve per-user tool dirs when running tools with sudo.\nDefaults secure_path="%s"\n' "$secure" > "$tmp"
+        if sudo visudo -cqf "$tmp"; then
+            sudo install -m 0440 -o root -g root "$tmp" "$sudoers" && ok "sudo resolves $user_dirs"
+        else
+            fail "sudoers syntax check failed; left $sudoers unchanged"
+        fi
+        rm -f "$tmp"
+    fi
+
     log "Python interpreters pipx needs (via uv)"
     for v in 3.11 3.12 3.13; do
         if uv python find "$v" >/dev/null 2>&1; then skip "python $v"; else run uv python install "$v" || fail "python $v"; fi

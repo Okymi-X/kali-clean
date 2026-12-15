@@ -25,6 +25,9 @@
 ## Payloads
 - 2026-12-15 T-007: T-008: payloads live in /opt/payloads/{linux,windows,scripts} (owned by the user, migrated from ~/payloads); served by the servepl alias; attacker-side chisel and ligolo-proxy symlinked into ~/.local/bin (agents stay payload-only). Release tags pinned in PAYLOAD_DL/PAYLOAD_ZIP/PAYLOAD_GIT; PEASS uses /releases/latest/download. ~/payloads is gitignored (not committed, ~482M).
 
+## sudo
+- 2026-12-15 T-011: /etc/sudoers.d/kali-clean-path sets Defaults secure_path with the per-user bin dirs so `sudo nxc`/`sudo certipy`/`sudo mitm6` resolve. Tradeoff: user-writable dirs in root's secure_path, acceptable on a single-user pentest box. Regenerated from $HOME by tooling.sh env phase.
+
 ## Commands
 - bash -n install.sh   # syntax check
 - ./install.sh         # idempotent install; ./install.sh --upgrade also upgrades the system
