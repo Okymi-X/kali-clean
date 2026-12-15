@@ -121,3 +121,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-014
 - Acceptance: Flyline uses the terminal's native cursor (no blue animated trail); nxc and netexec Tab-complete real flags via argcomplete, registered unconditionally so PATH ordering in .bashrc does not matter
 - Verification: on the LAN test laptop, fresh Alacritty shows a plain block cursor with no blue streak; from init.bash complete -p nxc is set and nxc --<Tab> lists --debug/--dns-server/--dns-timeout/--help (14) in ~0.25s; the old blue-line terminals are pre-fix sessions (2026-12-15)
+
+## T-016 Complete all per-user security tools, not just nxc
+- Status: done
+- Type: feat
+- Branch: feat/T-016-complete-all-tools
+- Depends: T-015
+- Acceptance: argcomplete-driven tools (nxc, netexec, certipy, checkov) Tab-complete subcommands and flags; every other pipx/Go/Cargo tool in ~/.local/bin, ~/go/bin and ~/.cargo/bin gets long-option completion from bash-completion _longopt (reads the tool --help on demand) instead of filenames; bash-completion is sourced if the login shell has not; argcomplete specs cached under ~/.cache/flyline to keep shell startup near 0.6s
+- Verification: on the LAN laptop, nxc/certipy show subcommands via argcomplete; bloodyAD (15), ntlmrelayx.py (65), coercer, ffuf complete long options via _longopt; 2nd-shell startup 0.63s. Known limit: Go tools with single-dash flags (nuclei) and impacket scripts using -flag cannot be synthesised and still fall back to files (2026-12-15)
