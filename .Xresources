@@ -1,0 +1,8 @@
+! Pin the DPI. Without Xft.dpi, Alacritty (winit) derives a scale factor from the
+! physical size of the panel, which on a 1920x1200 laptop screen is about 1.7x and
+! makes every terminal font look zoomed in.
+Xft.dpi: 96
+Xft.antialias: true
+Xft.hinting: true
+Xft.hintstyle: hintslight
+Xft.rgba: rgb
