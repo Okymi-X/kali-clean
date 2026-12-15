@@ -3,7 +3,7 @@
 i3 desktop for Kali. Flat near-black palette, Geist Mono everywhere, 1px square
 borders, no shadows or transparency. Firefox chrome is styled to match.
 
-![jinx](.wallpaper/jinx-3840.jpg)
+![pebble](.wallpaper/pebble-04-contour-3840x2160.png)
 
 ## Install
 
