@@ -354,6 +354,13 @@ fdir() {
 
 unset -f __kc_has
 
+# ---------------------------------------------------------------- cwd
+# Remember the cwd so mod+Return opens the next terminal here (zsh does this in .zshrc).
+if [[ -n ${BASH_VERSION:-} ]]; then
+    __kc_track_pwd() { printf '%s\n' "$PWD" > ~/.cache/i3/last_pwd 2>/dev/null; return 0; }
+    [[ " ${PROMPT_COMMAND[*]} " == *" __kc_track_pwd "* ]] || PROMPT_COMMAND+=(__kc_track_pwd)
+fi
+
 # ---------------------------------------------------------------- completion
 __kc_vpn_profiles() {
     find "$HOME/VPN/HTB" -maxdepth 1 -name '*.ovpn' -printf '%f\n' 2>/dev/null | sed 's/\.ovpn$//'

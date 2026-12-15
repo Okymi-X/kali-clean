@@ -238,6 +238,9 @@ KALI_DUPLICATES=(
     sslyze ssh-audit mitmproxy sherlock maigret h8mail holehe arjun updog wesng
     stegcracker python3-oletools volatility3 dnsx httpx-toolkit katana
     getallurls waybackurls assetfinder trufflehog-legacy rusthound-ce
+    python3-pypykatz python3-lsassy python3-ldapdomaindump python3-pywerview
+    python3-masky python3-dploot python3-msldap ffuf subfinder penelope
+    dotnet-host dotnet-hostfxr-6.0 dotnet-runtime-6.0 aspnetcore-runtime-6.0 dotnet-sdk-6.0
 )
 
 # ============================================================== env
@@ -565,18 +568,29 @@ install_dev() {
 # Kali-style names for impacket and the runner scripts: impacket-getST, getST.
 install_aliases() {
     log "impacket and runner command names"
-    local venv bin base n=0
+    local venv bin base n=0 shadowed=()
+    # True when a command of that name exists outside the per-user tool dirs.
+    system_has() { PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin command -v "$1" >/dev/null 2>&1; }
     for venv in impacket krbrelayx-runner pkinittools-runner gmsadumper-runner targetedkerberoast-runner; do
         for bin in ~/.local/share/pipx/venvs/$venv/bin/*.py; do
             [ -e "$bin" ] || continue
             base=$(basename "$bin" .py)
+            [ "$base" = activate_this ] && continue
             [ "$DRY" -eq 1 ] && { n=$((n+1)); continue; }
             ln -sfn ~/.local/bin/"$base.py" ~/.local/bin/"impacket-$base"
-            [ -e ~/.local/bin/"$base" ] || ln -sfn ~/.local/bin/"$base.py" ~/.local/bin/"$base"
+            if system_has "$base"; then
+                # A bare link here would shadow the system command; drop one left by older runs.
+                [ -L ~/.local/bin/"$base" ] && [[ $(readlink ~/.local/bin/"$base") == *"/$base.py" ]] \
+                    && rm -f ~/.local/bin/"$base" && shadowed+=("$base")
+            elif [ ! -e ~/.local/bin/"$base" ]; then
+                ln -sfn ~/.local/bin/"$base.py" ~/.local/bin/"$base"
+            fi
             n=$((n+1))
         done
     done
-    ok "$n scripts available as <name>, <name>.py and impacket-<name>"
+    ok "$n scripts available as <name>.py and impacket-<name>; bare <name> unless the system has one"
+    rm -f ~/.local/bin/activate_this ~/.local/bin/impacket-activate_this
+    [ "${#shadowed[@]}" -gt 0 ] && ok "removed bare links that shadowed system commands: ${shadowed[*]}"
 }
 
 # ============================================================== main

@@ -6,11 +6,14 @@
 
 ## Decisions
 - 2026-12-15 T-004: aliases and functions live in .config/shell/common.sh, sourced by .zshrc and flyline/init.bash; keep it Bash+zsh portable (no ${x,,}, read -a, zsh glob qualifiers outside eval).
-- 2026-12-15 T-003: tmux panes run zsh (the login shell) instead of Bash+Flyline so the prompt matches a plain terminal; Flyline stays installed for Bash.
+- 2026-12-15 T-006: Alacritty ([terminal.shell] /bin/bash) and tmux (default-shell /bin/bash) both run Bash with Flyline; zsh stays the login shell. Supersedes T-003.
 - 2026-12-15 T-001: Xft.dpi is pinned to 96 in .Xresources so Alacritty (winit) does not scale fonts by ~1.7x on a 1920x1200 panel.
 - 2026-12-15 T-001: Intel LPSS PCI controllers are kept out of runtime suspend via udev to stop touchpad "Touch jump" hesitation.
 
 ## Pitfalls
+- impacket ships ping.py, split.py, net.py, smbclient.py, mimikatz.py: never link bare names that exist in /usr/bin; tooling aliases phase skips and removes them.
+- Kept Kali duplicates (python3-impacket, impacket-scripts, sqlmap, mitmproxy, sslyze, wafw00f, smtp-user-enum, python3-shodan, python3-ldapdomaindump, python3-argcomplete, python3-httpx) are dependencies of legion, enum4linux, theharvester, wapiti etc.; ~/.local/bin and ~/go/bin win PATH.
+- A tmux server keeps the config it started with; kill it (or source-file) after changing default-shell.
 - Flameshot 14 captures via xdg-desktop-portal, which has no Screenshot backend under i3; install.sh sets useX11LegacyScreenshot=true or the capture hangs silently.
 - Kali's docker.io ships only the daemon; the docker command is in docker-cli.
 - tooling.sh clean must not remove python3-impacket, sqlmap and similar: legion, enum4linux, set etc. depend on them, so clean keeps those per package.

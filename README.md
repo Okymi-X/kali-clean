@@ -44,7 +44,7 @@ Reboot afterwards and pick i3 from the session menu on the login screen.
 | `.config/gtk-3.0/settings.ini` | Arc-Dark + Papirus-Dark |
 | `.config/firefox/` | `userChrome.css`, `userContent.css`, prefs |
 | `.tmux.conf` | Omarchy tmux keybindings + Ctrl+Space prefix layer, TPM plugins |
-| `.config/flyline/` | Flyline Bash line editor + prompt, aliases, `tgt` target helper for Bash; tmux panes run zsh like a plain terminal |
+| `.config/flyline/` | Flyline Bash line editor + prompt, aliases, `tgt` target helper for Bash; Alacritty and tmux panes both run Bash with it (zsh stays the login shell) |
 | `.config/shell/common.sh` | aliases and functions shared by zsh and Bash (`server`, `myip`, `mytun0`, `tgt`, `vpn`, ...) |
 | `.zshrc` | oh-my-zsh, autosuggestions, syntax highlighting, cwd tracking |
 | `.fehbg` / `.wallpaper/` | wallpaper |

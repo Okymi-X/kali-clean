@@ -41,3 +41,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-004
 - Acceptance: tooling.sh installs uploadserver, ffuf, subfinder, seclists, openvpn, fping and finishes without failures; clean keeps Kali packages other tools depend on; flameshot gui opens under i3; docker and docker compose run
 - Verification: on the LAN test laptop ./tooling.sh --yes -> "Done." with no failures; zsh -ic command -v for netexec nxc uploadserver subfinder ffuf httpx penelope fping openvpn eza zoxide docker sqlmap impacket-secretsdump bloodhound-ce-python -> none missing, seclists present; flameshot full -p -> capture saved, gui overlay visible; docker --version 28.5.2, docker compose 2.40.3 (2026-12-15)
+
+## T-006 No duplicate tools, no shadowed system commands; Flyline in terminal and tmux
+- Status: done
+- Type: fix
+- Branch: fix/T-006-tooling-dedupe
+- Depends: T-005
+- Acceptance: per-user tools win PATH with no shadowing of system commands (ping, split, net, smbclient); removable Kali duplicates are removed; no broken links in ~/.local/bin; Alacritty and tmux panes both start Bash with Flyline
+- Verification: on the LAN test laptop ./tooling.sh --yes --only clean -> removed 14 packages (ffuf subfinder penelope python3-lsassy python3-pypykatz python3-msldap python3-masky python3-dploot python3-pywerview dotnet-6.0 stack); --only aliases -> removed shadowing links mimikatz net ping6 ping smbclient split; ping/split/net/smbclient resolve to /usr/bin; find ~/.local/bin -xtype l -> none; secretsdump, bloodhound-ce-python, certipy, sqlmap, ffuf, subfinder, httpx, lsassy, dotnet start; nxc --version prints 1.5.1; Alacritty screenshot shows Flyline prompt with shell=/bin/bash; tmux new-window pane_current_command bash (2026-12-15)

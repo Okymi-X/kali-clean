@@ -595,3 +595,7 @@ lines = 0
 [window.padding]
 x = 12
 y = 12
+
+# Bash with Flyline (from ~/.bashrc), as in tmux panes. zsh stays the login shell.
+[terminal.shell]
+program = "/bin/bash"

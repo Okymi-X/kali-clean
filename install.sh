@@ -66,7 +66,7 @@ PACKAGES=(
     alacritty "firefox-esr|firefox"
     zsh zsh-autosuggestions zsh-syntax-highlighting
     tmux xclip btop neovim gnome-calculator pulseaudio-utils playerctl brightnessctl
-    eza bat zoxide fping xxd unrar 7zip ffuf subfinder penelope pipx docker.io docker-cli docker-compose docker-buildx
+    eza bat zoxide fping xxd unrar 7zip pipx docker.io docker-cli docker-compose docker-buildx
 )
 
 to_install=()
