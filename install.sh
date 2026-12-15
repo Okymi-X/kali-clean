@@ -66,7 +66,7 @@ PACKAGES=(
     alacritty "firefox-esr|firefox"
     zsh zsh-autosuggestions zsh-syntax-highlighting
     tmux xclip btop neovim gnome-calculator pulseaudio-utils playerctl brightnessctl
-    eza bat zoxide fping xxd unrar 7zip ffuf subfinder httpx-toolkit penelope pipx docker.io
+    eza bat zoxide fping xxd unrar 7zip ffuf subfinder penelope pipx docker.io docker-cli docker-compose docker-buildx
 )
 
 to_install=()
@@ -138,9 +138,32 @@ place "$REPO"/.config/gtk-3.0/settings.ini ~/.config/gtk-3.0/settings.ini
 mkdir -p ~/.wallpaper && cp -r "$REPO"/.wallpaper/. ~/.wallpaper/
 place "$REPO"/.fehbg ~/.fehbg 755
 
+# Flameshot 14 captures through xdg-desktop-portal, which has no Screenshot
+# backend under i3, so the capture never opens. Use the X11 grabber instead.
+fs_ini=~/.config/flameshot/flameshot.ini
+mkdir -p "$(dirname "$fs_ini")"
+if ! grep -q '^useX11LegacyScreenshot=true$' "$fs_ini" 2>/dev/null; then
+    if grep -q '^useX11LegacyScreenshot=' "$fs_ini" 2>/dev/null; then
+        sed -i 's/^useX11LegacyScreenshot=.*/useX11LegacyScreenshot=true/' "$fs_ini"
+    elif grep -q '^\[General\]$' "$fs_ini" 2>/dev/null; then
+        sed -i '/^\[General\]$/a useX11LegacyScreenshot=true' "$fs_ini"
+    else
+        printf '[General]\nuseX11LegacyScreenshot=true\n' >> "$fs_ini"
+    fi
+    pkill -x flameshot 2>/dev/null || true
+fi
+
 place "$REPO"/.Xresources ~/.Xresources
 if [ -n "${DISPLAY:-}" ] && command -v xrdb >/dev/null 2>&1; then
     xrdb -merge ~/.Xresources || warn "xrdb could not load ~/.Xresources; it applies at next login"
+fi
+
+# ---------------------------------------------------------------- docker
+if command -v dockerd >/dev/null 2>&1 || [ -x /usr/sbin/dockerd ]; then
+    sudo systemctl enable --now docker >/dev/null 2>&1 || warn "could not enable the docker service"
+    if ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
+        sudo usermod -aG docker "$USER" && warn "added $USER to the docker group; log out and back in to use docker without sudo"
+    fi
 fi
 
 # ---------------------------------------------------------------- udev

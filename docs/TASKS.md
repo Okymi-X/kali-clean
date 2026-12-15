@@ -33,3 +33,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-003
 - Acceptance: server, myip, mytun0, tgt, vpn and every alias work in plain-terminal zsh, tmux zsh and Bash; install.sh installs the tools they call; mod+Ctrl+s opens flameshot gui
 - Verification: bash -n and zsh -n on common.sh -> ok; on the LAN test laptop zsh -ic and bash -ic list ll/bat/serve/tunip aliases and z/server/myip/mytun0/tgt/vpn functions; myip -> 192.168.1.5; __kc_valid_ipv4 accepts 10.10.11.5, rejects 300.1.1.1; install.sh -> "Installing: eza bat zoxide subfinder penelope docker.io", Done; i3-msg reload -> success with bindsym $mod+Ctrl+s (2026-12-15)
+
+## T-005 Tooling covers every helper dependency; flameshot and docker work under i3
+- Status: done
+- Type: fix
+- Branch: feat/T-005-tooling-helper-deps
+- Depends: T-004
+- Acceptance: tooling.sh installs uploadserver, ffuf, subfinder, seclists, openvpn, fping and finishes without failures; clean keeps Kali packages other tools depend on; flameshot gui opens under i3; docker and docker compose run
+- Verification: on the LAN test laptop ./tooling.sh --yes -> "Done." with no failures; zsh -ic command -v for netexec nxc uploadserver subfinder ffuf httpx penelope fping openvpn eza zoxide docker sqlmap impacket-secretsdump bloodhound-ce-python -> none missing, seclists present; flameshot full -p -> capture saved, gui overlay visible; docker --version 28.5.2, docker compose 2.40.3 (2026-12-15)

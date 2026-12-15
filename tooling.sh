@@ -143,6 +143,7 @@ PIPX_TOOLS=(
     "targetedkerberoast-runner|src:https://github.com/ShutdownRepo/targetedKerberoast.git||"
     "trevorspray|trevorspray||"
     "updog|updog||"
+    "uploadserver|uploadserver||"
     "uro|uro||"
     "visidata|visidata||"
     "volatility3|volatility3||"
@@ -168,6 +169,7 @@ UV_TOOLS=(
 
 GO_TOOLS=(
     github.com/tomnomnom/assetfinder
+    github.com/ffuf/ffuf/v2
     github.com/dwisiswant0/crlfuzz/cmd/crlfuzz
     github.com/projectdiscovery/dnsx/cmd/dnsx
     github.com/lc/gau/v2/cmd/gau
@@ -176,6 +178,7 @@ GO_TOOLS=(
     github.com/kubecolor/kubecolor
     github.com/Emoe/kxss
     github.com/sigstore/rekor/cmd/rekor-cli
+    github.com/projectdiscovery/subfinder/v2/cmd/subfinder
     github.com/tomnomnom/waybackurls
 )
 
@@ -190,7 +193,7 @@ EXTRA_APT=(
     libfsntfs-utils libfvde-utils liblnk-utils libluksde-utils libmodi-utils libmsiecf-utils
     libolecf-utils pff-tools libregf-utils libscca-utils libsmraw-utils libvhdi-utils
     libvmdk-utils bulk-extractor regripper dumpzilla sliver havoc burpsuite pdfid pdf-parser
-    rustscan nmap
+    rustscan nmap seclists openvpn fping
 )
 
 # Release binaries: "name|url|kind" (kind: bin, gz, zip:<file in zip>, tgz:<file>).
@@ -295,16 +298,29 @@ phase_clean() {
     if [ "${#present[@]}" -eq 0 ]; then skip "none installed"; return; fi
     echo "    installed: ${present[*]}"
 
-    # Simulate first and refuse if apt wants to take anything else with them.
-    local removes extra=()
-    removes=$(apt-get -s remove "${present[@]}" 2>/dev/null | awk '/^Remv/ {print $2}')
-    for r in $removes; do
-        [[ " ${present[*]} " == *" $r "* || $r == kali-linux-* ]] || extra+=("$r")
+    # Simulate each package and keep any whose removal would take other
+    # packages with it (Kali tools such as legion or enum4linux depend on them).
+    local removable=() kept=() p r extra removes
+    for p in "${present[@]}"; do
+        extra=""
+        for r in $(apt-get -s remove "$p" 2>/dev/null | awk '/^Remv/ {print $2}'); do
+            [[ " ${present[*]} " == *" $r "* || $r == kali-linux-* ]] || extra+=" $r"
+        done
+        if [ -n "$extra" ]; then kept+=("$p"); else removable+=("$p"); fi
     done
-    if [ "${#extra[@]}" -gt 0 ]; then
-        fail "clean aborted: removing them would also remove ${extra[*]}"
+    [ "${#kept[@]}" -gt 0 ] && skip "kept (other Kali tools depend on them): ${kept[*]}"
+    if [ "${#removable[@]}" -eq 0 ]; then skip "nothing safe to remove"; return; fi
+    # Removing them together must still take nothing else.
+    extra=""
+    removes=$(apt-get -s remove "${removable[@]}" 2>/dev/null | awk '/^Remv/ {print $2}')
+    for r in $removes; do
+        [[ " ${removable[*]} " == *" $r "* || $r == kali-linux-* ]] || extra+=" $r"
+    done
+    if [ -n "$extra" ]; then
+        fail "clean aborted: removing ${removable[*]} would also remove$extra"
         return
     fi
+    present=("${removable[@]}")
     if [ "$DRY" -eq 1 ]; then echo "    would remove: $removes"; return; fi
     if [ "$YES" -eq 0 ]; then
         read -r -p "    Remove these packages? [y/N] " answer
