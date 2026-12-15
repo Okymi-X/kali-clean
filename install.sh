@@ -137,6 +137,20 @@ place "$REPO"/.config/gtk-3.0/settings.ini ~/.config/gtk-3.0/settings.ini
 mkdir -p ~/.wallpaper && cp -r "$REPO"/.wallpaper/. ~/.wallpaper/
 place "$REPO"/.fehbg ~/.fehbg 755
 
+place "$REPO"/.Xresources ~/.Xresources
+if [ -n "${DISPLAY:-}" ] && command -v xrdb >/dev/null 2>&1; then
+    xrdb -merge ~/.Xresources || warn "xrdb could not load ~/.Xresources; it applies at next login"
+fi
+
+# ---------------------------------------------------------------- udev
+udev_rule=/etc/udev/rules.d/90-kali-clean-touchpad.rules
+if ! cmp -s "$REPO"/system/udev/90-kali-clean-touchpad.rules "$udev_rule"; then
+    log "Installing touchpad udev rule"
+    sudo install -m 644 "$REPO"/system/udev/90-kali-clean-touchpad.rules "$udev_rule"
+    sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=pci --action=add \
+        || warn "udev rule installed but not applied; it takes effect after reboot"
+fi
+
 # ---------------------------------------------------------------- zsh
 if [ ! -d ~/.oh-my-zsh ]; then
     log "Installing oh-my-zsh"
