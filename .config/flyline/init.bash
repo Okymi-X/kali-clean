@@ -59,24 +59,42 @@ PROMPT_COMMAND='history -a; history -n'
 # Tab completion for the per-user security tools (pipx/go/cargo). flycomp cannot
 # parse their Python/Go --help, so without help they fall back to filenames.
 # Two sources cover every tool:
-#   1. argcomplete tools (certipy, nxc/netexec, plumhound, checkov, ...) get full
-#      completion - subcommands, flags and values - from their own engine.
-#   2. every other ~/.local/bin tool (bloodyAD, impacket, coercer, the Go tools)
-#      gets long-option completion from bash-completion's _longopt, which reads
-#      the tool's --help on demand.
-# bash-completion must be loaded first; source it if the login shell has not.
-if ! type _longopt >/dev/null 2>&1; then
+#   1. argcomplete tools (certipy, nxc/netexec, checkov) get full completion -
+#      subcommands, flags and values - from their own engine.
+#   2. every other per-user tool gets option completion from _kc_opts, which
+#      reads the tool's --help on demand and offers BOTH single-dash (-just-dc,
+#      impacket and Go flags) and double-dash (--domain) options.
+# Load bash-completion first so system commands (git, apt, ...) keep their specs.
+if ! type _get_comp_words_by_ref >/dev/null 2>&1; then
     for __flyline_bc in /usr/share/bash-completion/bash_completion /etc/bash_completion; do
         [[ -r "$__flyline_bc" ]] && . "$__flyline_bc" && break
     done
     unset __flyline_bc
 fi
 
+# Complete a tool's options (single- and double-dash) from its --help; fall back
+# to filenames for positional words. The help run is guarded by a timeout and
+# only happens when the current word starts with '-', so a plain argument never
+# executes the tool.
+_kc_opts() {
+    local cur prev words cword split
+    _init_completion -s 2>/dev/null || { cur=${COMP_WORDS[COMP_CWORD]}; words=("${COMP_WORDS[@]}"); }
+    if [[ $cur == -* ]]; then
+        local opts
+        opts=$( timeout 5 "${words[0]}" --help 2>&1 \
+                | grep -oE -- '(^|[[:space:]])-{1,2}[A-Za-z][A-Za-z0-9_-]*' \
+                | sed 's/^[[:space:]]*//' | sort -u )
+        COMPREPLY=($(compgen -W "$opts" -- "$cur"))
+    else
+        COMPREPLY=($(compgen -f -- "$cur"))
+    fi
+}
+
 # argcomplete tools must be named explicitly: pipx wrappers carry no
 # PYTHON_ARGCOMPLETE_OK marker, so support cannot be auto-detected, and
 # registering a tool that does NOT use argcomplete would execute it on Tab.
 # This list is only the tools confirmed to drive argcomplete. Everything else
-# falls through to the safe _longopt step below. register-python-argcomplete
+# falls through to the safe _kc_opts step below. register-python-argcomplete
 # costs one Python exec per tool, so the specs are cached and reused.
 __flyline_ac_cache="$HOME/.cache/flyline/argcomplete.bash"
 if command -v register-python-argcomplete >/dev/null 2>&1 && [[ ! -s "$__flyline_ac_cache" ]]; then
@@ -90,19 +108,25 @@ fi
 [[ -s "$__flyline_ac_cache" ]] && . "$__flyline_ac_cache"
 unset __flyline_ac_cache __flyline_n
 
-# _longopt fallback for every remaining per-user tool without a completion spec:
-# the pipx (~/.local/bin), Go (~/go/bin) and Cargo (~/.cargo/bin) toolchains.
-if type _longopt >/dev/null 2>&1; then
-    for __flyline_d in "$HOME/.local/bin" "$HOME/go/bin" "$HOME/.cargo/bin"; do
-        [[ -d "$__flyline_d" ]] || continue
-        for __flyline_t in "$__flyline_d"/*; do
-            [[ -f "$__flyline_t" ]] || continue
-            __flyline_n=${__flyline_t##*/}
-            complete -p "$__flyline_n" >/dev/null 2>&1 || complete -F _longopt "$__flyline_n"
-        done
+# Apply _kc_opts to every per-user tool (pipx ~/.local/bin, Go ~/go/bin, Cargo
+# ~/.cargo/bin) and to common Go/offensive CLIs Kali ships in /usr/bin without a
+# completion spec, skipping anything that already has one (argcomplete above,
+# bash-completion, Git, ...).
+# A plain loop (no pipe) so each `complete` lands in THIS shell, not a subshell.
+__flyline_extra="nuclei httpx naabu katana dnsx subfinder ffuf gobuster feroxbuster amass dalfox gowitness"
+for __flyline_d in "$HOME/.local/bin" "$HOME/go/bin" "$HOME/.cargo/bin"; do
+    [[ -d "$__flyline_d" ]] || continue
+    for __flyline_t in "$__flyline_d"/*; do
+        [[ -f "$__flyline_t" ]] || continue
+        __flyline_n=${__flyline_t##*/}
+        complete -p "$__flyline_n" >/dev/null 2>&1 || complete -F _kc_opts "$__flyline_n"
     done
-    unset __flyline_d __flyline_t __flyline_n
-fi
+done
+for __flyline_e in $__flyline_extra; do
+    command -v "$__flyline_e" >/dev/null 2>&1 || continue
+    complete -p "$__flyline_e" >/dev/null 2>&1 || complete -F _kc_opts "$__flyline_e"
+done
+unset __flyline_extra __flyline_d __flyline_e __flyline_t __flyline_n
 
 # Follow the active Omarchy palette when present; the fallbacks apply elsewhere.
 flyline --set-frame-rate 20 \
