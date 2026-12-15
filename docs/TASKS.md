@@ -57,3 +57,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-005
 - Acceptance: tooling.sh payloads phase populates ~/payloads/{linux,windows,scripts} with PEASS, pspy, chisel, ligolo, the potato collection (GodPotato, PrintSpoofer, RoguePotato, JuicyPotatoNG, SigmaPotato, RunasCs), SharpCollection and the PowerShell script repos (nishang, PowerSploit, PrivescCheck, Powermad); servepl serves ~/payloads; terminal prompt unchanged
 - Verification: on the LAN test laptop ./tooling.sh --only payloads -> 5 repos + 20 files + 3 archives all ok; file(1) confirms linux ELF (pspy64, chisel, ligolo-agent/proxy) and Windows PE (potatoes, winPEAS, chisel.exe); chisel --version 1.12.0, pspy v1.2.1, ligolo 0.9.3 run; ps1 counts nishang 87 / PowerSploit 34 / PrivescCheck 35; SharpCollection 786 exe; ~/payloads 482M (2026-12-15)
+
+## T-008 Move payloads to /opt, restore the simple zsh prompt
+- Status: done
+- Type: fix
+- Branch: feat/T-008-opt-payloads-simple-prompt
+- Depends: T-007
+- Acceptance: payloads live in /opt/payloads owned by the user (migrated from ~/payloads); servepl serves /opt/payloads; Alacritty and tmux open the login shell (zsh) with the simple robbyrussell prompt; nishang and the .ps1 repos present under /opt/payloads/scripts
+- Verification: on the LAN test laptop ./tooling.sh --only payloads -> "Migrating ~/payloads -> /opt/payloads", moved; stat /opt/payloads -> okymi:okymi 775, ~/payloads removed; find scripts -iname '*.ps1' -> 158 (nishang 87); Alacritty+tmux screenshot shows robbyrussell prompt, shell=/usr/bin/zsh, tmux_shell=-zsh; servepl -> serving /opt/payloads (2026-12-15)

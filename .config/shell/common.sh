@@ -113,7 +113,7 @@ if __kc_has uploadserver; then
 else
     alias serveup='python3 -m uploadserver 8000'
 fi
-[[ -d $HOME/payloads ]] && alias servepl='server 8000 ~/payloads'
+[[ -d /opt/payloads ]] && alias servepl='server 8000 /opt/payloads'
 
 alias listen='nc -lvnp'
 revshell() {
