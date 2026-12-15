@@ -114,6 +114,20 @@ else
     fc-cache -f
 fi
 
+# GeistMono Nerd Font: same letterforms with icon glyphs, so Alacritty renders
+# the eza/ls file-type icons instead of tofu boxes.
+if [ -n "$(fc-list ':family=GeistMono Nerd Font Mono' 2>/dev/null)" ]; then
+    log "GeistMono Nerd Font already installed"
+else
+    log "Installing GeistMono Nerd Font"
+    tmp="$(mktemp -d)"
+    curl -fL -o "$tmp/GeistMono.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GeistMono.zip
+    mkdir -p ~/.local/share/fonts/GeistMonoNerdFont
+    unzip -qo "$tmp/GeistMono.zip" -d ~/.local/share/fonts/GeistMonoNerdFont -x "*.md" "LICENSE"
+    rm -rf "$tmp"
+    fc-cache -f
+fi
+
 # ---------------------------------------------------------------- configs
 log "Installing configs"
 mkdir -p ~/.cache/i3

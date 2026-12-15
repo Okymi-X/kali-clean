@@ -137,3 +137,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-016
 - Acceptance: a _kc_opts completion (built on bash-completion _init_completion) reads a tool's --help and offers BOTH single-dash (-just-dc, -dc-ip, Go -silent) and double-dash (--domain) options, so impacket scripts and Go CLIs complete their real flags instead of filenames; applied to ~/.local/bin, ~/go/bin, ~/.cargo/bin and to common Go CLIs Kali ships in /usr/bin (nuclei, httpx, naabu, ...) that lack a spec; argcomplete and system specs are left untouched
 - Verification: on the LAN laptop, secretsdump.py - (37), GetUserSPNs.py - (21), nuclei - (354), bloodyAD -- (15) all list real flags; nxc/certipy still argcomplete; git still system completion; 2nd-shell startup ~0.65s (2026-12-15)
+
+## T-019 Restore terminal file-type icons (Nerd Font)
+- Status: done
+- Type: fix
+- Branch: fix/T-019-nerd-font-icons
+- Depends: T-001
+- Acceptance: eza --icons glyphs in ls/ll render as real file-type icons instead of tofu boxes; Alacritty uses GeistMono Nerd Font Mono (same Geist Mono letterforms plus Nerd Font icons); install.sh installs the Nerd Font from ryanoasis/nerd-fonts alongside Geist Mono
+- Verification: on the LAN laptop, cd /opt then ls and ll show folder icons before microsoft/payloads (no boxes); prompt arrow and git segment unchanged (2026-12-15)
