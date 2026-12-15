@@ -56,29 +56,53 @@ HISTFILESIZE=100000
 shopt -s histappend cmdhist
 PROMPT_COMMAND='history -a; history -n'
 
-# NetExec/nxc complete through argcomplete (Python). Registering it makes Tab
-# offer real nxc flags and protocols; the only cost is a ~0.3s pause on the Tab
-# itself (flycomp cannot parse nxc's Python --help, so without this it falls
-# back to filenames).
-# Register unconditionally: argcomplete only needs the command name, not the
-# command on PATH (tooling-env may add ~/.local/bin after this runs).
-if command -v register-python-argcomplete >/dev/null 2>&1; then
-    for __flyline_ac in nxc netexec; do
-        eval "$(register-python-argcomplete "$__flyline_ac" 2>/dev/null)" 2>/dev/null
+# Tab completion for the per-user security tools (pipx/go/cargo). flycomp cannot
+# parse their Python/Go --help, so without help they fall back to filenames.
+# Two sources cover every tool:
+#   1. argcomplete tools (certipy, nxc/netexec, plumhound, checkov, ...) get full
+#      completion - subcommands, flags and values - from their own engine.
+#   2. every other ~/.local/bin tool (bloodyAD, impacket, coercer, the Go tools)
+#      gets long-option completion from bash-completion's _longopt, which reads
+#      the tool's --help on demand.
+# bash-completion must be loaded first; source it if the login shell has not.
+if ! type _longopt >/dev/null 2>&1; then
+    for __flyline_bc in /usr/share/bash-completion/bash_completion /etc/bash_completion; do
+        [[ -r "$__flyline_bc" ]] && . "$__flyline_bc" && break
     done
-    unset __flyline_ac
+    unset __flyline_bc
 fi
-for __flyline_completion in \
-    bloodyAD bloodyad certipy certipy-ad \
-    zeek pipx htb htbx \
-    AD-miner pre2k sccmhunter.py paramspider odoomap krb-handler \
-    gMSADumper.py getnthash.py gets4uticket.py gettgtpkinit.py \
-    targetedKerberoast.py krbrelayx.py addspn.py dnstool.py printerbug.py \
-    checkov netexec NetExec nxc plumhound vol volshell; do
-    __flyline_completion_path="$HOME/.local/share/bash-completion/completions/$__flyline_completion"
-    [[ -r "$__flyline_completion_path" ]] && . "$__flyline_completion_path"
-done
-unset __flyline_completion __flyline_completion_path
+
+# argcomplete tools must be named explicitly: pipx wrappers carry no
+# PYTHON_ARGCOMPLETE_OK marker, so support cannot be auto-detected, and
+# registering a tool that does NOT use argcomplete would execute it on Tab.
+# This list is only the tools confirmed to drive argcomplete. Everything else
+# falls through to the safe _longopt step below. register-python-argcomplete
+# costs one Python exec per tool, so the specs are cached and reused.
+__flyline_ac_cache="$HOME/.cache/flyline/argcomplete.bash"
+if command -v register-python-argcomplete >/dev/null 2>&1 && [[ ! -s "$__flyline_ac_cache" ]]; then
+    mkdir -p "${__flyline_ac_cache%/*}"
+    {
+        for __flyline_n in nxc netexec certipy certipy-ad checkov; do
+            register-python-argcomplete "$__flyline_n" 2>/dev/null
+        done
+    } >"$__flyline_ac_cache" 2>/dev/null
+fi
+[[ -s "$__flyline_ac_cache" ]] && . "$__flyline_ac_cache"
+unset __flyline_ac_cache __flyline_n
+
+# _longopt fallback for every remaining per-user tool without a completion spec:
+# the pipx (~/.local/bin), Go (~/go/bin) and Cargo (~/.cargo/bin) toolchains.
+if type _longopt >/dev/null 2>&1; then
+    for __flyline_d in "$HOME/.local/bin" "$HOME/go/bin" "$HOME/.cargo/bin"; do
+        [[ -d "$__flyline_d" ]] || continue
+        for __flyline_t in "$__flyline_d"/*; do
+            [[ -f "$__flyline_t" ]] || continue
+            __flyline_n=${__flyline_t##*/}
+            complete -p "$__flyline_n" >/dev/null 2>&1 || complete -F _longopt "$__flyline_n"
+        done
+    done
+    unset __flyline_d __flyline_t __flyline_n
+fi
 
 # Follow the active Omarchy palette when present; the fallbacks apply elsewhere.
 flyline --set-frame-rate 20 \
