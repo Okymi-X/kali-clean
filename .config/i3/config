@@ -28,6 +28,7 @@ bindsym $mod+k exec --no-startup-id ~/.config/i3/scripts/keybindings.sh
 # Screenshots
 bindsym Print exec --no-startup-id flameshot gui
 bindsym $mod+Ctrl+Mod1+c exec --no-startup-id flameshot gui
+bindsym $mod+Ctrl+s exec --no-startup-id flameshot gui
 
 # Universal copy / paste / cut (works in terminals too)
 bindsym --release $mod+c exec --no-startup-id xdotool key --clearmodifiers ctrl+Insert

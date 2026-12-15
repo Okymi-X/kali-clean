@@ -66,6 +66,7 @@ PACKAGES=(
     alacritty "firefox-esr|firefox"
     zsh zsh-autosuggestions zsh-syntax-highlighting
     tmux xclip btop neovim gnome-calculator pulseaudio-utils playerctl brightnessctl
+    eza bat zoxide fping xxd unrar 7zip ffuf subfinder httpx-toolkit penelope pipx docker.io
 )
 
 to_install=()
@@ -157,6 +158,10 @@ if [ ! -d ~/.oh-my-zsh ]; then
     RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 fi
 place "$REPO"/.zshrc ~/.zshrc
+place "$REPO"/.config/shell/common.sh ~/.config/shell/common.sh
+if command -v pipx >/dev/null 2>&1 && ! command -v uploadserver >/dev/null 2>&1 && [ ! -x ~/.local/bin/uploadserver ]; then
+    pipx install --quiet uploadserver >/dev/null 2>&1 || warn "pipx install uploadserver failed"
+fi
 zsh_path="$(command -v zsh || true)"
 if [ -n "$zsh_path" ] && [ "$(getent passwd "$USER" | cut -d: -f7)" != "$zsh_path" ]; then
     sudo chsh -s "$zsh_path" "$USER" || warn "could not change login shell to zsh; run: chsh -s $zsh_path"

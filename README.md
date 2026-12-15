@@ -45,6 +45,7 @@ Reboot afterwards and pick i3 from the session menu on the login screen.
 | `.config/firefox/` | `userChrome.css`, `userContent.css`, prefs |
 | `.tmux.conf` | Omarchy tmux keybindings + Ctrl+Space prefix layer, TPM plugins |
 | `.config/flyline/` | Flyline Bash line editor + prompt, aliases, `tgt` target helper for Bash; tmux panes run zsh like a plain terminal |
+| `.config/shell/common.sh` | aliases and functions shared by zsh and Bash (`server`, `myip`, `mytun0`, `tgt`, `vpn`, ...) |
 | `.zshrc` | oh-my-zsh, autosuggestions, syntax highlighting, cwd tracking |
 | `.fehbg` / `.wallpaper/` | wallpaper |
 
@@ -61,7 +62,7 @@ Mod is Super. Bindings follow Omarchy; `mod+k` lists them all in rofi.
 | `mod+Space` / `mod+Alt+Space` | app launcher |
 | `mod+Escape` | system menu (lock, logout, suspend, reboot, shutdown) |
 | `mod+k` | keybindings |
-| `Print` / `mod+Ctrl+Alt+c` | screenshot |
+| `Print` / `mod+Ctrl+s` / `mod+Ctrl+Alt+c` | screenshot (flameshot) |
 | `mod+c` / `mod+v` / `mod+x` | universal copy / paste / cut |
 | `mod+w` / `mod+q` | close window |
 | `Ctrl+Alt+Delete` | close all windows |
