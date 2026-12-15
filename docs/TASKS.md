@@ -65,3 +65,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-007
 - Acceptance: payloads live in /opt/payloads owned by the user (migrated from ~/payloads); servepl serves /opt/payloads; Alacritty and tmux open the login shell (zsh) with the simple robbyrussell prompt; nishang and the .ps1 repos present under /opt/payloads/scripts
 - Verification: on the LAN test laptop ./tooling.sh --only payloads -> "Migrating ~/payloads -> /opt/payloads", moved; stat /opt/payloads -> okymi:okymi 775, ~/payloads removed; find scripts -iname '*.ps1' -> 158 (nishang 87); Alacritty+tmux screenshot shows robbyrussell prompt, shell=/usr/bin/zsh, tmux_shell=-zsh; servepl -> serving /opt/payloads (2026-12-15)
+
+## T-009 Repo cleanup: trim trailing blank line, prune merged branches
+- Status: done
+- Type: chore
+- Branch: chore/T-009-cleanup
+- Depends: T-008
+- Acceptance: no tracked backup/temp files; config files end with a single newline; merged task branches deleted; teamflow check passes; main pushed
+- Verification: git ls-files | grep bak/swp/orig -> none; alacritty.toml ends with one newline; 9 merged branches deleted; teamflow check -> 0 errors (2026-12-15)
