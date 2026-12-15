@@ -22,6 +22,9 @@
 - Debian installs bat as batcat; common.sh aliases bat accordingly.
 - Running install.sh over SSH needs a TTY (ssh -tt) with sudo pre-validated, since it calls sudo repeatedly.
 
+## Payloads
+- 2026-12-15 T-007: ./tooling.sh --only payloads stages ~/payloads/{linux,windows,scripts}; served by the servepl alias. Release tags pinned in PAYLOAD_DL/PAYLOAD_ZIP/PAYLOAD_GIT; PEASS uses /releases/latest/download. ~/payloads is gitignored (not committed, ~482M).
+
 ## Commands
 - bash -n install.sh   # syntax check
 - ./install.sh         # idempotent install; ./install.sh --upgrade also upgrades the system

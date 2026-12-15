@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-PHASES="env clean pipx uv go cargo npm extras dev aliases"
+PHASES="env clean pipx uv go cargo npm extras payloads dev aliases"
 case " $PHASES " in *" ${ONLY:-env} "*) ;; *) echo "--only takes: $PHASES" >&2; exit 2 ;; esac
 
 if [ "$EUID" -eq 0 ]; then
@@ -204,6 +204,50 @@ RELEASE_BINS=(
     "velociraptor|https://github.com/Velocidex/velociraptor/releases/download/v0.77.4/velociraptor-v0.77.4-linux-amd64.gz|gz"
     "avml|https://github.com/microsoft/avml/releases/download/v0.21.0/avml|bin"
     "ngrok|https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz|tgz:ngrok"
+)
+
+# Offensive payloads staged under ~/payloads for transfer to targets (served by
+# the `servepl` alias). Authorized HTB/CTF/lab use. Versions are pinned; bump here.
+#
+# Git repos cloned whole: "dest-under-payloads|url"
+PAYLOAD_GIT=(
+    "scripts/nishang|https://github.com/samratashok/nishang"
+    "scripts/PowerSploit|https://github.com/PowerShellMafia/PowerSploit"
+    "scripts/PrivescCheck|https://github.com/itm4n/PrivescCheck"
+    "scripts/Powermad|https://github.com/Kevin-Robertson/Powermad"
+    "windows/SharpCollection|https://github.com/Flangvik/SharpCollection"
+)
+
+# Single files: "dest-under-payloads|url|kind|exec" (kind: raw, gz,
+# zipfile:<member>, tarfile:<member>; exec 1 -> chmod 755).
+PAYLOAD_DL=(
+    "linux/linpeas.sh|https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh|raw|1"
+    "linux/LinEnum.sh|https://raw.githubusercontent.com/rebootuser/LinEnum/master/LinEnum.sh|raw|1"
+    "linux/lse.sh|https://raw.githubusercontent.com/diego-treitos/linux-smart-enumeration/master/lse.sh|raw|1"
+    "linux/linux-exploit-suggester.sh|https://raw.githubusercontent.com/The-Z-Labs/linux-exploit-suggester/master/linux-exploit-suggester.sh|raw|1"
+    "linux/pspy64|https://github.com/DominicBreuker/pspy/releases/download/v1.2.1/pspy64|raw|1"
+    "linux/pspy32|https://github.com/DominicBreuker/pspy/releases/download/v1.2.1/pspy32|raw|1"
+    "linux/chisel|https://github.com/jpillora/chisel/releases/download/v1.12.0/chisel_1.12.0_linux_amd64.gz|gz|1"
+    "linux/ligolo-agent|https://github.com/nicocha30/ligolo-ng/releases/download/v0.9.3/ligolo-ng_agent_0.9.3_linux_amd64.tar.gz|tarfile:agent|1"
+    "linux/ligolo-proxy|https://github.com/nicocha30/ligolo-ng/releases/download/v0.9.3/ligolo-ng_proxy_0.9.3_linux_amd64.tar.gz|tarfile:proxy|1"
+    "windows/winPEASx64.exe|https://github.com/peass-ng/PEASS-ng/releases/latest/download/winPEASx64.exe|raw|0"
+    "windows/winPEASany.exe|https://github.com/peass-ng/PEASS-ng/releases/latest/download/winPEASany.exe|raw|0"
+    "windows/winPEAS.bat|https://github.com/peass-ng/PEASS-ng/releases/latest/download/winPEAS.bat|raw|0"
+    "windows/GodPotato-NET4.exe|https://github.com/BeichenDream/GodPotato/releases/download/V1.20/GodPotato-NET4.exe|raw|0"
+    "windows/GodPotato-NET35.exe|https://github.com/BeichenDream/GodPotato/releases/download/V1.20/GodPotato-NET35.exe|raw|0"
+    "windows/GodPotato-NET2.exe|https://github.com/BeichenDream/GodPotato/releases/download/V1.20/GodPotato-NET2.exe|raw|0"
+    "windows/PrintSpoofer64.exe|https://github.com/itm4n/PrintSpoofer/releases/download/v1.0/PrintSpoofer64.exe|raw|0"
+    "windows/PrintSpoofer32.exe|https://github.com/itm4n/PrintSpoofer/releases/download/v1.0/PrintSpoofer32.exe|raw|0"
+    "windows/SigmaPotato.exe|https://github.com/tylerdotrar/SigmaPotato/releases/download/v1.2.6/SigmaPotato.exe|raw|0"
+    "windows/chisel.exe|https://github.com/jpillora/chisel/releases/download/v1.12.0/chisel_1.12.0_windows_amd64.zip|zipfile:chisel.exe|0"
+    "windows/ligolo-agent.exe|https://github.com/nicocha30/ligolo-ng/releases/download/v0.9.3/ligolo-ng_agent_0.9.3_windows_amd64.zip|zipfile:agent.exe|0"
+)
+
+# Zip archives extracted whole into a directory: "dest-dir-under-payloads|url"
+PAYLOAD_ZIP=(
+    "windows/RoguePotato|https://github.com/antonioCoco/RoguePotato/releases/download/1.0/RoguePotato.zip"
+    "windows/JuicyPotatoNG|https://github.com/antonioCoco/JuicyPotatoNG/releases/download/v1.1/JuicyPotatoNG.zip"
+    "windows/RunasCs|https://github.com/antonioCoco/RunasCs/releases/download/v1.5/RunasCs.zip"
 )
 
 # Eric Zimmerman's tools (.NET), run through ~/.dotnet.
@@ -529,6 +573,57 @@ install_extras() {
     done
 }
 
+# ---------------------------------------------------------------- payloads
+install_payloads() {
+    local root=~/payloads entry dest url kind ex dir name tmp member
+    mkdir -p "$root"/{linux,windows,scripts}
+
+    log "Payload script repos (${#PAYLOAD_GIT[@]})"
+    for entry in "${PAYLOAD_GIT[@]}"; do
+        IFS='|' read -r dest url <<< "$entry"
+        dir=$root/$dest; name=${dest##*/}
+        if [ -d "$dir/.git" ]; then
+            [ "$UPGRADE" -eq 1 ] && { run git -C "$dir" pull -q --ff-only && ok "$name (updated)" || fail "git pull $name"; } || skip "$name"
+        else
+            run git clone -q --depth 1 "$url" "$dir" && ok "$name" || fail "clone $name"
+        fi
+    done
+
+    log "Payload files (${#PAYLOAD_DL[@]})"
+    for entry in "${PAYLOAD_DL[@]}"; do
+        IFS='|' read -r dest url kind ex <<< "$entry"
+        dest=$root/$dest
+        if [ -s "$dest" ] && [ "$UPGRADE" -eq 0 ]; then skip "${dest#$root/}"; continue; fi
+        [ "$DRY" -eq 1 ] && { echo "    would fetch: ${dest#$root/}"; continue; }
+        tmp=$(mktemp -d)
+        if ! curl -fsSL -o "$tmp/dl" "$url"; then fail "download ${dest#$root/}"; rm -rf "$tmp"; continue; fi
+        case $kind in
+            raw) install -m "$([ "$ex" = 1 ] && echo 755 || echo 644)" "$tmp/dl" "$dest" ;;
+            gz)  gunzip -c "$tmp/dl" > "$tmp/out" && install -m 755 "$tmp/out" "$dest" ;;
+            zipfile:*) member=${kind#zipfile:}; unzip -qo "$tmp/dl" -d "$tmp/x" \
+                && install -m "$([ "$ex" = 1 ] && echo 755 || echo 644)" "$(find "$tmp/x" -name "$member" | head -1)" "$dest" ;;
+            tarfile:*) member=${kind#tarfile:}; tar xzf "$tmp/dl" -C "$tmp" \
+                && install -m 755 "$(find "$tmp" -name "$member" -type f | head -1)" "$dest" ;;
+        esac && ok "${dest#$root/}" || fail "install ${dest#$root/}"
+        rm -rf "$tmp"
+    done
+
+    log "Payload archives (${#PAYLOAD_ZIP[@]})"
+    for entry in "${PAYLOAD_ZIP[@]}"; do
+        IFS='|' read -r dest url <<< "$entry"
+        dir=$root/$dest; name=${dest##*/}
+        if [ -d "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ] && [ "$UPGRADE" -eq 0 ]; then skip "$name"; continue; fi
+        [ "$DRY" -eq 1 ] && { echo "    would fetch: $name"; continue; }
+        tmp=$(mktemp -d)
+        if curl -fsSL -o "$tmp/a.zip" "$url" && mkdir -p "$dir" && unzip -qo "$tmp/a.zip" -d "$dir"; then
+            ok "$name"
+        else
+            fail "download $name"
+        fi
+        rm -rf "$tmp"
+    done
+}
+
 # ---------------------------------------------------------------- dev
 apt_missing() {
     local p missing=()
@@ -606,6 +701,7 @@ want go    && { log "Go tools (${#GO_TOOLS[@]})"; install_go; }
 want cargo && { log "cargo tools (${#CARGO_TOOLS[@]})"; install_cargo; }
 want npm   && { log "npm tools (${#NPM_TOOLS[@]})"; install_npm; }
 want extras && install_extras
+want payloads && { log "Payloads under ~/payloads"; install_payloads; }
 want dev   && install_dev
 want aliases && install_aliases
 
