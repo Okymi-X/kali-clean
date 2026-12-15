@@ -17,7 +17,7 @@ cd kali-clean
 
 It installs only the packages that are missing (picking `picom` or `compton`,
 `firefox-esr` or `firefox`, whichever the repos have), repairs an interrupted
-dpkg first, installs Geist Mono, Flyline and the tmux plugins, and copies every config in
+dpkg first, installs Geist Mono and its Nerd Font (for terminal file-type icons), Flyline and the tmux plugins, and copies every config in
 this repo into `~`. It also pins the screen DPI (`.Xresources`), installs a udev
 rule that stops the touchpad stuttering, points Flameshot at the X11 grabber so
 screenshots work under i3, and sets up Docker (service enabled, your user added

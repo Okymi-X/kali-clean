@@ -38,7 +38,7 @@ unfocused_hollow = true
 size = 13.0
 
 [font.bold]
-family = "Geist Mono"
+family = "GeistMono Nerd Font Mono"
 style = "Bold"
 
 [font.glyph_offset]
@@ -46,11 +46,11 @@ x = 0
 y = 0
 
 [font.italic]
-family = "Geist Mono"
+family = "GeistMono Nerd Font Mono"
 style = "Italic"
 
 [font.normal]
-family = "Geist Mono"
+family = "GeistMono Nerd Font Mono"
 style = "Regular"
 
 [font.offset]
