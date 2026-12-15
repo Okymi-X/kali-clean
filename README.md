@@ -17,9 +17,12 @@ cd kali-clean
 
 It installs only the packages that are missing (picking `picom` or `compton`,
 `firefox-esr` or `firefox`, whichever the repos have), repairs an interrupted
-dpkg first, installs Geist Mono, Flyline and the tmux plugins, and copies every
-config in this repo into `~`. `./install.sh --upgrade` also runs a full system
-upgrade first.
+dpkg first, installs Geist Mono, Flyline and the tmux plugins, and copies every config in
+this repo into `~`. It also pins the screen DPI (`.Xresources`), installs a udev
+rule that stops the touchpad stuttering, points Flameshot at the X11 grabber so
+screenshots work under i3, and sets up Docker (service enabled, your user added
+to the `docker` group). `./install.sh --upgrade` also runs a full system upgrade
+first.
 
 It is safe to re-run, including on a machine where i3 is already set up: any
 config it would replace is kept as `<file>.bak-<timestamp>` when its contents
@@ -44,10 +47,16 @@ Reboot afterwards and pick i3 from the session menu on the login screen.
 | `.config/gtk-3.0/settings.ini` | Arc-Dark + Papirus-Dark |
 | `.config/firefox/` | `userChrome.css`, `userContent.css`, prefs |
 | `.tmux.conf` | Omarchy tmux keybindings + Ctrl+Space prefix layer, TPM plugins |
-| `.config/flyline/` | Flyline Bash line editor + prompt, aliases, `tgt` target helper for Bash; Flyline Bash line editor + prompt (Bash sessions); aliases, `tgt` target helper |
+| `.config/flyline/` | Flyline Bash line editor + prompt (used in explicit Bash sessions) |
 | `.config/shell/common.sh` | aliases and functions shared by zsh and Bash (`server`, `myip`, `mytun0`, `tgt`, `vpn`, ...) |
-| `.zshrc` | oh-my-zsh, autosuggestions, syntax highlighting, cwd tracking |
+| `.zshrc` | oh-my-zsh, the simple robbyrussell prompt, autosuggestions, syntax highlighting, cwd tracking |
+| `.Xresources` | screen DPI pin (keeps Alacritty fonts from scaling up) |
+| `system/udev/` | touchpad LPSS rule (installed to `/etc/udev/rules.d`) |
 | `.fehbg` / `.wallpaper/` | wallpaper |
+
+The login shell is zsh with the simple robbyrussell prompt, and both a plain
+Alacritty window and tmux panes open it, so the prompt looks the same
+everywhere. The helpers in `.config/shell/common.sh` load in zsh and Bash alike.
 
 ## Keys
 
@@ -97,7 +106,7 @@ dirs first on `PATH` (`~/.config/kali-clean/tooling-env.sh`), removes Kali's
 packaged copies of tools it replaces (after showing them and asking; it refuses
 if apt would take anything else along), then installs:
 
-- 99 pipx apps (impacket, netexec, certipy, bloodyAD, sqlmap, ...), each on the
+- 100 pipx apps (impacket, netexec, certipy, bloodyAD, sqlmap, ...), each on the
   Python version it needs (uv provides 3.11 / 3.12 / 3.13)
 - uv tools (plaso, dissect, unfurl, ...), Go recon tools, cargo crates, npm tools
 - extras: libyal DFIR utils, regripper, sliver, havoc, burpsuite, kerbrute,
@@ -106,12 +115,20 @@ if apt would take anything else along), then installs:
 - dev: MinGW, musl, aarch64 cross-gcc, clang/lld/llvm, nasm, cmake, ninja,
   gdb, radare2, ghidra, upx, osslsigncode, wine; Rust targets for Windows
   (gnu + msvc via cargo-xwin), musl and aarch64 with linkers configured
-- impacket scripts as `getST`, `getST.py` and `impacket-getST`
+- impacket scripts as `getST`, `getST.py` and `impacket-getST` (bare names are
+  skipped when they would shadow a system command such as `ping` or `net`)
+- payloads staged under `/opt/payloads/{linux,windows,scripts}` for transfer to
+  targets (PEASS, pspy, chisel, ligolo, the potato collection, SharpCollection,
+  and the PowerShell repos nishang / PowerSploit / PrivescCheck); `chisel` and
+  `ligolo-proxy` are also put on `PATH` for attacker-side use, and the `servepl`
+  alias serves the directory over HTTP
+- a sudoers drop-in (`/etc/sudoers.d/kali-clean-path`) so per-user tools such as
+  `sudo nxc` / `sudo certipy` / `sudo mitm6` resolve under `sudo`
 
 ```
 ./tooling.sh --dry-run      # see what it would do
 ./tooling.sh                # everything
-./tooling.sh --only dev     # one phase: env clean pipx uv go cargo npm extras dev aliases
+./tooling.sh --only dev     # one phase: env clean pipx uv go cargo npm extras payloads dev aliases
 ./tooling.sh --upgrade      # also update what is already installed
 ```
 
