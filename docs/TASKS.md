@@ -89,3 +89,11 @@ Format: team-git-workflow references/docs-contract.md. One task = one branch = o
 - Depends: T-005
 - Acceptance: tooling.sh installs /etc/sudoers.d/kali-clean-path (validated by visudo) extending secure_path with ~/.local/bin, ~/go/bin, ~/.cargo/bin, ~/.dotnet, ~/.pdtm/go/bin, ~/.npm-global/bin so sudo <tool> resolves per-user installs
 - Verification: on the LAN test laptop ./tooling.sh --only env -> "sudo resolves ..."; sudo sh -c 'command -v' finds nxc, certipy, chisel, ligolo-proxy, mitm6, bloodyAD in ~/.local/bin and impacket/sqlmap too; drop-in is root:root 0440, visudo -cq passes (2026-12-15)
+
+## T-012 Update README and docs for this session's changes
+- Status: done
+- Type: docs
+- Branch: docs/T-012-readme
+- Depends: T-011
+- Acceptance: README documents the simple zsh prompt, .Xresources, touchpad udev, flameshot fix, docker, /opt/payloads, chisel/ligolo-proxy on PATH and the sudo secure_path drop-in; the garbled flyline row and stale pipx count/phase list are fixed; tooling.sh --help lists the payloads phase
+- Verification: bash -n tooling.sh ok; README table and tooling section render without the duplicated flyline text; pipx count 100, phase list includes payloads; MEMORY payload line de-duplicated (2026-12-15)

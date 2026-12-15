@@ -10,7 +10,7 @@
 #   ./tooling.sh --yes           do not ask before removing Kali packages
 #   ./tooling.sh --skip-clean    keep Kali's packaged copies of the tools
 #   ./tooling.sh --only pipx     run one phase: env clean pipx uv go cargo npm
-#                                extras dev aliases
+#                                extras payloads dev aliases
 #   ./tooling.sh --upgrade       upgrade tools that are already installed
 set -uo pipefail
 
